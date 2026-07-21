@@ -1,0 +1,47 @@
+\input{head.tex}
+\def \notincludehead{}
+
+\input{names}
+
+
+%\newcommand*{\No}{\textnumero}
+\begin{document}
+
+	% титульный лист 
+ 	\maketitle
+ 	
+   \input{change_eskd.tex}
+	% содержание ЕСКД
+% 	\input{contents_eskd.tex}
+%  	\newpage
+
+	% оглавление 
+	\scriptsize
+	\setcounter{tocdepth}{4}
+	\tableofcontents
+	\normalsize
+	\newpage
+
+
+
+% Основные роли
+
+
+
+
+
+
+	% документ
+	\section{Общие положения}
+	\input{00_Preface/Preface.tex}
+
+	\section{Назначение и цели создания системы}
+	\input{00_Preface/goals.tex}
+
+	% \section{Характеристика объекта автоматизации}
+	% /\input{00_Preface/chara.tex}
+
+	% перечень модулей системы и их характеристики
+    \input{10_Modules/Modules.tex}
+
+\end{document}

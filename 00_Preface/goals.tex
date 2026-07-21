@@ -1,0 +1,244 @@
+\input{head.tex}
+
+
+%\section {Назначение и цели создания системы}
+
+\subsection{Назначение системы}
+Проект глубокой модернизации программной системы планирования производства ПС ПП «Opti-Paper» для автоматизации процессов планирования и учета производства на \FIRMA.
+
+Программная Система Планирования Производства
+(в дальнейшем ПС ПП, СИСТЕ-
+МА) предназначена для планирования и учёта производства бумаги и картона  \FIRMA (в
+дальнейшем ПРЕДПРИЯТИЕ). Учёт осуществляется в ПС ПП по вырабатываемой продукции
+на БДМ/КДМ.
+
+
+\subsection{Цели и задачи работ по разработке ПС ПП}
+
+В качестве основных целей модернизации ПС ПП выделяются следующие:
+\begin{itemize}
+    \item Замена системы OptiVision;
+    \item Реорганизация производственных процессов для устранения дублирования инфор-
+мационных потоков и функций;
+    \item Повышение эффективности работы производственного оборудования за счет под-
+ключения рабочих мест на линиях переработки;
+    \item Снижение затрат на процедуры планирования и контроля за счет автоматизации
+соответствующих производственных процессов;
+    \item Интеграция с существующими на предприятии информационными системами: бух-
+галтерскими, экономическими, производственными, технологическими (1С:ERP).
+\end{itemize}
+
+\subsection{{Граница проекта и карта рабочих мест}}
+
+
+
+% \newcounter{workplace}
+% \setcounter{workplace}{0}
+
+% % \scriptsize
+% \newpage
+
+% \begin{longtable}{|p{8mm}|p{40mm}|p{90mm}|c|}
+% \caption{Карта рабочих мест}\label{tab:arms}\\
+% \hline
+% \parbox[c][20mm]{8mm}{\raggedright} & \parbox[c]{40mm}{\centering Пользователь} & \parbox[c]{90mm}{\centering Модули рабочего места} & \parbox[c]{24mm}{\centeringКоличество 
+% рабочих мест} \\
+% \hline
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!МАП}  &  4 \addtocounter{workplace}{4} \\
+% \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Планирование отгрузки готовой продукции} & \parbox{24mm}{} \\
+% % \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Расчет предварительной стоимости продукции} & \parbox{24mm}{} \\
+% %\hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Продажа готовой продукции} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет требований к новым технологическим картам} & \parbox{24mm}{} \\
+% \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет и планирование технологической оснастки} & \parbox{24mm}{} \\
+% % \hline
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!МСЗ}  &  4 \addtocounter{workplace}{4} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Планирование отгрузки готовой продукции} & \parbox{24mm}{} \\
+% \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Расчет предварительной стоимости продукции} & \parbox{24mm}{} \\
+% %\hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Продажа готовой продукции} & \parbox{24mm}{} \\
+% \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет требований к новым технологическим картам} & \parbox{24mm}{} \\
+% % \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет и планирование технологической оснастки} & \parbox{24mm}{} \\
+% \hline
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!МенеджерПоЛогистике}  & 1 \addtocounter{workplace}{1} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Планирование отгрузки} & \parbox{24mm}{} \\
+% \hline
+
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Технолог}  & 1 \addtocounter{workplace}{1} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} &  & \parbox{90mm}{Согласование требований к новым технологическим картам} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Разработка новых технологических карт} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет оснастки} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет и планирование технологической оснастки} & \parbox{24mm}{} \\
+% \hline
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Комплектовщик} & 1 \addtocounter{workplace}{1} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} &  & \parbox{90mm}{Учет оснастки} & \parbox{24mm}{} \\
+% \hline
+
+% % \parbox[c][5mm]{8mm}{\p} & \parbox{40mm}{Менеджер по планированию} & \parbox{90mm}{} & 1 \\
+% % \hline
+% % \parbox[c][12mm]{12mm}{} & \parbox{40mm}{} & \parbox{90mm}{Предварительное планирование работы гофроагрегата и линий переработки} & \parbox{24mm}{} \\
+% % \hline
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!ИнженерПоПланированию}  & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Планирование работы гофроагрегата} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Планирование работы  линий переработки} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Планирование потребностей в материалах под раскрои ГА} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & Планирование материалов & \parbox{24mm}{} \\
+% \hline
+
+
+% % \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Менеджер Снабжения} &  1 \addtocounter{workplace}{1}\\
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & Планирование материалов & \parbox{24mm}{} \\
+% % \hline
+
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Машинист ГА} & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет выработки на гофроагрегате} & \parbox{24mm}{} \\
+% \hline
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Машинист линии }  & 3 \addtocounter{workplace}{3}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет выработки на технологических линиях} & \parbox{24mm}{} \\
+% \hline
+
+
+
+
+
+
+% % \parbox[c][5mm]{8mm}{6} & \parbox{45mm}{УчетчикНаПроизводстве} & \parbox{106mm}{} & \parbox{24mm}{1} \\
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{106mm}{Отгрузка готовой продукции} & \parbox{24mm}{} \\
+% % \hline
+
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Кладовщик}  & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Прием, учет, хранение и выдача ТМЦ} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Отгрузка готовой продукции} & \parbox{24mm}{} \\
+% \hline
+
+% % \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Учетчик}  & 1 \addtocounter{workplace}{1}\\
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Прием, учет, хранение и выдача ТМЦ} & \parbox{24mm}{} \\
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет выработки на гофроагрегате} & \parbox{24mm}{} \\
+% % \hline
+% % \parbox[c][5mm]{8mm}{\p} & \parbox{45mm}{Лаборант} & \parbox{90mm}{} & 2 \\
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Контроль качества готовой продукции} & \parbox{24mm}{} \\
+% % \hline
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!МастерСмены} & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][12mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Контроль выработки на технологических линиях и гофроагрегатах} & \parbox{24mm}{} \\
+% \parbox[c][5mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Учет выработки на технологических линиях} & \parbox{24mm}{} \\
+% \hline
+% % \hline
+% % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение сырья по выработке на линиях и гофроагрегате} & \parbox{24mm}{} \\
+% % \hline
+% %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение трудозатрат работников на гофроагрегате и технологических линиях} & \parbox{24mm}{} \\
+% %\hline
+
+
+
+% % \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Мастер ЦГК} & 1 \addtocounter{workplace}{1}\\
+% % \hline
+% % \parbox[c][12mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Контроль выработки на технологических линиях и гофроагрегатах} & \parbox{24mm}{} \\
+% % % \hline
+% % % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение сырья по выработке на линиях и гофроагрегате} & \parbox{24mm}{} \\
+% % \hline
+% % %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение трудозатрат работников на гофроагрегате и технологических линиях} & \parbox{24mm}{} \\
+% % %\hline
+
+
+% % \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Мастер ЦГТ} & 1 \addtocounter{workplace}{1}\\
+% % \hline
+% % \parbox[c][12mm]{8mm}{} & \parbox{40mm}{} & \parbox{90mm}{Контроль выработки на технологических линиях и гофроагрегатах} & \parbox{24mm}{} \\
+% % % \hline
+% % % \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение сырья по выработке на линиях и гофроагрегате} & \parbox{24mm}{} \\
+% % \hline
+% % %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Распределение трудозатрат работников на гофроагрегате и технологических линиях} & \parbox{24mm}{} \\
+% % %\hline
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Бухгалтер} & 2 \addtocounter{workplace}{2}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Получение отчетов производства} & \parbox{24mm}{} \\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Учет ТМЦ} & \parbox{24mm}{} \\
+% \hline
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!ТехнологПроизводства}  & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Контроль и анализ производства} & \parbox{24mm}{} \\
+
+% \hline
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!ОТК}  & 1 \addtocounter{workplace}{1}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Контроль качества готовой продукции} & \parbox{24mm}{} \\
+% \hline
+
+
+
+% \parbox[c][5mm]{8mm}{\p} & \multicolumn{2}{l|}{!Руководство}  & 3 \addtocounter{workplace}{3}\\
+% \hline
+% \parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Контроль и анализ производства} & \parbox{24mm}{} \\
+% % \hline
+% %\parbox[c][5mm]{8mm}{\p} & \parbox{45mm}{!ОТК} & \parbox{90mm}{} & \parbox{24mm}{0} \\
+% %\hline
+% %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Предварительная калькуляция стоимости изделия} & \parbox{24mm}{} \\
+% %\hline
+% %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Расчет нормативной стоимости изделия} & \parbox{24mm}{} \\
+% %\hline
+% %\parbox[c][5mm]{8mm}{12} & \parbox{45mm}{Начальник производства} & \parbox{106mm}{} & \parbox{24mm}{1} \\
+% %\hline
+% %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{106mm}{Контроль выработки на технологических линиях и гофроагрегатах} & \parbox{24mm}{} \\
+
+% %\hline
+% %\parbox[c][5mm]{8mm}{24} & \parbox{40mm}{Инженер по ремонту оборудования} & \parbox{90mm}{} & \parbox{24mm}{1} \\
+% %\hline
+% %\parbox[c][5mm]{8mm}{} & \parbox{45mm}{} & \parbox{90mm}{Управление ремонтам оборудования} & \parbox{24mm}{} \\
+
+
+
+% \hline
+% \parbox[c][5mm]{8mm}{} & \multicolumn{2}{l|}{ИТОГО} & {\theworkplace} \\
+%  \hline
+% % \caption{Карта рабочих мест}
+% \end{longtable}  
+% \normalsize
+
+
