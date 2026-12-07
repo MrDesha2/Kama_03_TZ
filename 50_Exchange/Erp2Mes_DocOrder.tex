@@ -1,0 +1,323 @@
+\subsubsection{Выгрузка данных документа <<Заказ клиента>> (ERP => MES)}
+\label{exchange: ERP2MES_Order}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP данных документа <<Заказ клиента>>.
+
+\textbf{Имя функции сервиса:} SendOrder
+
+\textbf{Описание}:
+
+После проведения пользователем заказа клиента, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendOrder web-сервиса для создания/изменения записи справочника <<Заказ клиента>> в MES системе.
+
+Параметры функции:
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+GUID* & строка & GUID заказа клиента \\
+\hline
+DocNum* & строка & Номер заказа \\
+\hline
+DocDate* & дата/время & Дата заказа \\
+\hline
+CustomerNumDoc & строка & Номер заказа у заказчика  \\
+\hline
+CustomerGUID* & строка & GUID заказчика \\
+\hline
+ContractGUID* & строка & GUID договора \\
+\hline
+Comment & строка & Примечание \\
+\hline
+Manager & строка & Менеджер  \\
+\hline 
+Author & строка & Автор  \\
+\hline 
+IsOrderCanceled* & bool &  Признак "отмена" (если [true], все строки заказа должны также идти с IsCanceled=[true])  \\
+\hline
+IsOrderClosed* & bool & Признак "закрыт" (если [true], все строки заказа должны также идти с IsClosed=[true], если в строках нет IsCanceled=[true])\\
+\hline
+OrderItems[] & \multicolumn{2}{|l|} {массив структур OrderItem } \\
+\hline
+    \multicolumn{3}{|c|}{структура OrderItem} \\
+    \hline 
+    OrderItemGUID* & строка & GUID строки заказа клиента \\
+    \hline 
+    Position* & int & Номер строки \\
+    \hline 
+    OrderType* & строка & Тип заказа: 'S'-отгрузка, 'M'-выработка и отгрузка, ’P’-выработка	\\
+    \hline 
+    ConsigneeGUID* & строка & GUID грузополучателя \\
+    \hline 
+    AddressGUID* & строка & GUID адреса доставки \\
+    \hline 
+    PlanShipmentDate* & дата/время & Запрошенная дата отгрузки \\
+    \hline 
+    IsImportant*	& bool	& Признак "важный" \\
+    \hline 
+    Comment & строка & Комментарий к строке заказа (комментарий ОКС)\\
+    \hline 
+    CustOrdDesc & строка & Доп. маркировка на этикетку (от клиента)\\
+    \hline 
+    ShipType* &	int	 & Тип отгрузки: 1-по заказу, 2-по артикулу \\
+    \hline 
+    WeightNet* &	numeric(15, 3)	& Заказанный вес (нетто)	в тоннах	\\
+    \hline 
+    IsClosed* &	bool	& Признак "Закрыта" \\
+    \hline 
+    IsCanceled* & bool &  Признак "Отменена" \\
+    \hline 
+    \hline 
+    ProductClass* &	int & Класс продукции:	1-рулон, 2-лист \\
+    \hline 
+    Grade* & строка & Марка продукции ('GC1PB')\\
+    \hline 
+    Grammage* & numeric(4, 1) & Граммаж \\
+    \hline 
+    ProductCategory* & int & Категории продукции: 1-сортовая, 2-отбор \\
+    \hline 
+    Width* &	int & Формат рулона/ ширина листа, см \\
+    \hline 
+    Diameter & int & Диаметр рулона, см ([0] для листов)\\
+    \hline 
+    Core &	строка	& Гильза (76/152/305) ([0] для листов)\\
+    \hline 
+    Length & int & Длина, см ([0] для рулонов)\\
+    \hline 
+    PalletType & int & Тип паллеты: 1-стопка, 2-флаги, 3-пачки ([0] для рулонов)\\
+    \hline 
+    RollQuantityInPack & int &	Количество рулонов в упаковке (0 если не заполнено в ERP)\\
+    \hline 
+    PalletStackQuantity	& int &	Количество стопок в паллете (0 если не заполнено в ERP)\\ \hline 
+
+    PalletStackQuantity	& int &	Количество стопок в паллете (0 если не заполнено в ERP)\\ \hline 
+    ExternalCodeOV & строка & Ид. заказа OptiVision\\ \hline 
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки  \\
+\hline
+\caption{Параметры функции SendOrder (* - обязательные параметры)}
+\label{table:ERP2MES_SendOrder}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+  "GUID": "9b86e749-ce71-11eb-b2db-005056ae9ae5",
+  "DocNum": "ORD-2026-001",
+  "DocDate": "2026-07-30T15:52:00Z",
+  "CustomerNumDoc": "CUST-99823",
+  "CustomerGUID": "123e4567-e89b-12d3-a456-426614174000",
+  "ContractGUID": "789bcdef-0123-4567-89ab-cdef01234567",
+  "Comment": "Срочный заказ на продукцию",
+  "Manager": "Иванова",
+  "Author": "Петрова",
+  "IsOrderCanceled": false,
+  "IsOrderClosed": false,
+  "OrderItems": [
+    {
+      "OrderItemGUID": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "Position": 1,
+      "OrderType": "M",
+      "ConsigneeGUID": "550e8400-e29b-41d4-a716-446655440000",
+      "AddressGUID": "660f8400-e29b-41d4-a716-446655441111",
+      "PlanShipmentDate": "2026-08-15T12:00:00Z",
+      "IsImportant": true,
+      "Comment": "Упаковать в усиленную пленку",
+      "ShipType": 2,
+      "WeightNet": 14.550,
+      "IsClosed": false,
+      "IsCanceled": false,
+      "ProductClass": 1,
+      "Grade": "EC+",
+      "Grammage": 80.0,
+      "ProductCategory": 1,
+      "Width": 105,
+      "Diameter": 120,
+      "Core": "152",
+      "Length": null,
+      "PalletType": null,
+      "RollQuantityInPack": null,
+      "PalletStackQuantity": null,
+      "CustOrdDesc": "доп. маркировка",
+      "ExternalCodeOV": "456589-1" 
+    }
+  ]
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 301,
+ "ErrorMsg": "Ошибка при создании артикула"
+}
+\end{verbatim}
+
+
+\textbf{Алгоритм обработки данных:}
+
+При проведении заказа клиента на стороне ERP, в MES всегда будут проступать данные по заказу и по всем строкам заказа. Система, при вызове функции из ERP, должна проверять изменилась ли запись заказа и строки заказа в соответствии с текущими данными MES:
+
+\begin{itemize}
+    \item Производит поиск записи в таблице «Заказ клиента» c ExternalCode = InpData.GUID:
+        \begin{itemize}
+            \item Если запись заказа НЕ найдена (СОЗДАНИЕ): создает запись заказа на основании значений входных параметров (см. таблицы \ref{table:ERP2MES_Order}).
+            \item Если запись заказа найдена (ИЗМЕНЕНИЕ): 1) проверяет изменение полей (DocDate, ExternalNum, IdCustomer), если значения изменены => \red{ошибка}; 2) обновляет значения только следующих полей заказа: CustomerNumDoc, IdContract, Comment, Manager, Author
+        \end{itemize}
+        
+    \item Производит обработку строк заказа InpData.OrderItems[]. Производит поиск записи в таблице «Заказ клиента (строка)» c ExternalCode = InpData.OrderItems[].GUID:
+        \begin{itemize}
+        \item Если запись строки заказа НЕ найдена (СОЗДАНИЕ): создает запись строки заказа на основании значений входных параметров (см. таблицу \ref{table:ERP2MES_OrderItem})
+
+         \item Если запись строки заказа найдена И IsClosed=НЕТ И IsCanceled=НЕТ (ИЗМЕНЕНИЕ):
+         \begin{itemize}
+         \item Тип строки М/P (выработка): а) если нет ни одного ''принятый в план'' заказа производства => можно менять любые поля; б) если есть хоть один ''принятый в план'' заказ производства по данной строке заказа  => можно менять только поля: IdConsignee, IdAddressDelivery, ShipType, IsClosed
+         
+         \item Тип строки S (отгрузка):  а) если нет ни одного рулона по данной строки заказа, то можно менять любые поля; б) если есть хоть один рулон по данной строке заказа, то можно менять только поля: IdConsignee, IdAddressDelivery, Comment, IsImportant, ShipType, \textbf{WeightNet}, IsClosed
+        \end{itemize}
+
+        \item Если запись строки заказа найдена И IsClosed=НЕТ И \textbf{IsCanceled=ДА} (ОТМЕНА):
+         \begin{itemize}
+            \item Меняется статус строки заказа на <<Отменен>>:
+            \begin{itemize}
+                \item Тип строки М/P (выработка): если есть хоть один заказ производства по данной строке заказа  => \red{ошибка}
+                \item Тип строки S (отгрузка): если была хоть одна отгрузка => \red{ошибка}
+            \end{itemize}
+            \item Строка заказа закрывается
+        \end{itemize}
+
+        \item Если запись строки заказа найдена И \textbf{IsClosed=ДА} И IsCanceled=НЕТ (ЗАКРЫТИЕ):
+         \begin{itemize}
+            \item Строка заказа закрывается:
+            \begin{itemize}
+            \item если есть хоть один активный (не закрытый) заказ производства по данной строке заказа => \red{ошибка}
+            \item если есть хоть одна активная отгрузка отгрузок по данной строке заказа => \red{ошибка}
+            \item если есть хоть один рулон со статусом НА СКЛАДЕ по данной строке заказа => автоматически снять с резерва
+            \end{itemize}
+        \end{itemize}
+    \end{itemize}
+\end{itemize}   
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{50mm}|p{45mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Заказ клиента (DocOrder)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+    \hline
+    BaseNum & int & базовый номер & по DocNum 9 знаков справа (26-000000127 => 127) \\
+    \hline
+    DocNum & строка(15) & полный номер & DocNum  \\
+    \hline
+    DocDate & дата/время &  дата создания документа  & DocDate\\
+    \hline
+    CustomerNumDoc & строка(50) &  Номер заявки заказчика & CustomerNumDoc \\
+    \hline
+    IdCustomer & int64 &  Заказчик &  Поиск в справочнике контрагентов по ExternalCode = CustomerGUID\\
+    \hline
+    IdContract & int64 &  Договор &  Поиск в справочнике договоров по ExternalCode = ContractGUID\\
+    \hline
+    Comment & строка(300) &  Примечание & Comment \\
+    \hline
+    ExternalCode & строка(36) &  Код ERP  & GUID\\
+    \hline
+    ExternalNum & строка(30) & Номер заказа ERP  & DocNum\\
+    \hline
+    Manager & строка(100) & Менеджер &  Author \\
+    \hline
+\caption{Принцип заполнения ''Заказ клиента'' по входным параметрам функции}
+\label{table:ERP2MES_Order}
+\end{longtable}  
+\normalsize
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{20mm}|p{40mm}|p{60mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Заказ клиента (DocOrderItem)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData.OrderItems[]}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+    \hline
+ExternalCode & строка(36) & Внешний идентификатор &  OrderItemGUID \\
+\hline
+Position & int4 & Номер строки  & Position \red{!порядок строк в ERP после проведения не должен меняться!} \\
+\hline
+IdOrder & int8 & Заказ клиента  & автоматически \\
+\hline
+OrderType & int4 & Тип заказа  & OrderType (’S’-отгрузка, ’M’-выработка и отгрузка, ’P’-выработка)\\
+\hline
+IdConsignee & int8 & Грузополучатель  & Поиск в справочнике контрагентов по ExternalCode = ConsigneeGUID \\
+\hline
+IdAddressDelivery & int8 & Адрес доставки  & Поиск в справочнике адресов контрагентов по ExternalCode = AddressGUID\\
+\hline
+PlanShipmentDate & дата/время & Запрошенная дата отгрузки  & PlanShipmentDate\\
+\hline
+Status & int4 & Статус  & "Новый" \newline если IsCanceled: false->true => "Отменен" \newline если IsCanceled: true->false =>"Новый"\\
+\hline
+Comment & строка(300) & Примечание  & Comment\\
+\hline
+\hline
+IdNomenclature & int8 & Артикул  & Поиск в справочнике артикулов по реквизитам, если не найден => создается автоматически\\
+\hline
+ProductClass & int4 & Класс продукции  & ProductClass\\
+\hline
+IdPaperGrade & int8 & Пкз. марки продукции  & Поиск в справочнике пкз.марок по: Grade + Grammage + ProductCategory (сорт/отбор)\\
+\hline
+Width & int4 & Формат / ширина листа  & Width * 10\\
+\hline
+Diameter & int4 & Диаметр (номинал)  & только для рулонов \newline Diameter * 10\\
+\hline
+IdCore & int8 & Гильза  & только для рулонов \newline Поиск в справочнике гильз по: ExternalCode = Core (76/152/305)\\
+\hline
+Length & int4 & Длина, мм  &только для паллет \newline  Length * 10\\
+\hline
+PalletType & int4 & Тип паллеты  & только для паллет \newline PalletType (1-стопка, 2-флаги, 3-пачки)\\
+\hline
+\hline
+Layers & int4 & Слоев  & 1\\
+\hline
+IdWrapType & int8 & Упаковка & Поиск в справочнике ''виды упаковок'' по ProductClass и признаку ''упаковка по-умолчанию'' \\
+\hline
+RollQuantityInPack & int4 & Количество рулонов в упак.  & только для рулонов \newline Если [NULL], то расчет на стороне MES (зависит от формата рулона, если Width < 55 (константа RollWidth4Pair) => 2, иначе =>1 ), 
+Если не [NULL] => берем из ERP \\
+\hline
+PalletStackQuantity & int4 & Количество стопок в паллете  & только для листов \newline Если PalletStackQuantity=[NULL], то расчет на стороне MES (зависит от формата листа в ЗК, меньшая из сторон <= 450 (константа PalletWidth4Pair) ИЛИ большая из сторон <=750 (константа PalletLen4Pair)  => 2 стопки, иначе =>1 ), \newline
+Если PalletStackQuantity не [NULL] => заполняем по PalletStackQuantity
+\\
+\hline
+\hline
+CustOrdDesc & varchar(100) & Доп. маркировка  & CustOrdDesc\\
+\hline
+Priority & int4 & Приоритет  & [нормальный]\\
+\hline
+Price &  num(15, 3) & Цена  & [0]\\
+\hline
+WeightNet &  num(15, 3) & Заказанный вес (нетто)  & WeightNet * 1000\\
+\hline
+WeightMin &  num(15, 3) & Мин. вес для выполнения  & заполнить по WeightNet - из спр. толеранса веса по заказу \\
+\hline
+WeightMax &  num(15, 3) & Макс. вес для выполнения  & заполнить по WeightNet + из спр. толеранса веса по заказу\\
+\hline
+ProductWeightNet & num(15, 3) & Вес 1 (нетто)  & расчет в MES \\ \hline
+ProductWeightGross & num(15, 3) & Вес 1 (брутто)  & расчет в MES \\ \hline
+IsImportant & bool & Признак "Важный" & IsImportant\\ \hline
+IsClosed & bool & Признак "Закрыт"  & если IsClosed=true =>true \newline если IsClosed=false И IsCanceled: false->true => true \newline если IsClosed=false И если IsCanceled: false->true => false\\
+\hline
+ShipType & int2 & Тип отгрузки  & [артикульная]\\ \hline
+ExternalCode2 & строка & Ид. заказа OptiVision & ExternalCodeOV \\ \hline 
+\caption{Принцип заполнения ''Заказ клиента (строка)'' по входным параметрам функции}
+\label{table:ERP2MES_OrderItem}
+\end{longtable}  
+\normalsize

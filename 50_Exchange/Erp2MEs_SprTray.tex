@@ -1,0 +1,100 @@
+\subsubsection{\orange{Выгрузка данных справочника <<Поддоны>> (ERP => MES)  (в проработке)}}
+\label{exchange: ERP2MES_Tray}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP элемента справочника <<Поддон>>.
+
+\textbf{Имя функции сервиса:} SendTray
+
+\textbf{Описание}:
+
+После создания/изменения пользователем данных поддона, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendTray web-сервиса для создания/изменения записи справочника <<Поддон>> в MES системе.
+
+Функция должна создать/изменить элемент справочника <<Поддоны>>, заполнить свойства элемента параметрами, переданными на вход сервиса.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+Length* & целое & Длина в мм \\ \hline
+Width* & целое & Ширина в мм \\ \hline
+ExternalCode* & строка & Код внешней системы \\ \hline
+WeightTray*  & целое & Вес поддона в кг \\ \hline
+WeightCover & целое & Вес крышки в кг \\ \hline
+IsDeleted* & bool & Признак удаления \\\hline
+   
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки \\
+\hline
+\caption{Параметры функции SendTray (* - обязательные параметры)}
+\label{table:ERP2MES_SendTray}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск записи в справочнике «Поддоны» c ExternalCode = InpData.ExternalCode
+    \item Если запись НЕ найдена, то создает запись на основании значений входных параметров (см. таблица ниже).
+    \item Если запись найдена, обновляет значения соответствующих полей (см. таблица ниже)
+\end{itemize}
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{70mm}|p{25mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Поддон (SprTray)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+\hline
+
+Length &	int4 &	Длина поддона, мм & Length\\ \hline
+Width &	int4 &	Ширина поддона, мм & Width \\ \hline
+Weight &	decimal &	Вес пустого поддона, кг & WeightTray \\ \hline
+UseCoverTray &	bool &	Признак "Использовать крышку" & [true] \\ \hline
+SkidsHeight &	int4 &	Высота полоз, мм & 0 \\ \hline
+SkidsSpacing &	int4 &	Расст. между полозами, мм & 0 \\ \hline
+FastenersCount &	int2 &	Кол-во крепежей, шт & 0 \\ \hline
+NeedDesinfection &	bool &	Признак "Обеззараживать" & 0 \\ \hline
+AllroundLoading &	bool &	Признак "Погрузка с 4-х сторон" & 0 \\ \hline
+IsDeleted &	bool &	Признак удаления & IsDeleted \\ \hline
+CoverTrayWeight &	numeric(10, 3) &	Вес крышки, пустой, кг & WeightCover \\ \hline
+ExternalCode &	строка(36)	& Код внешней системы & ExternalCode \\ \hline
+
+\caption{Принцип заполнение справочника MES по входным параметрам функции}
+\label{table:ERP2MES_Tray}
+\end{longtable}  
+\normalsize
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+  {
+  "Length": 500,
+  "Width": 600,
+  "ExternalCode": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",,
+  "WeightTray": 12,
+  "WeightCover": 5,
+  "IsDeleted": false
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 0,
+ "ErrorMsg": ""
+}
+\end{verbatim}

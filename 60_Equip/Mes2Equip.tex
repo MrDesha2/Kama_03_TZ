@@ -1,0 +1,49 @@
+
+% Таблица структуры сообщения
+\newenvironment{msgtable}{%
+  \small
+  \begin{longtable}{|L{2.6cm}|L{5.0cm}|L{7.4cm}|}
+  \hline
+  \textbf{Тип/длина} & \textbf{Описание} & \textbf{Значение}\\ \hline
+  \endhead
+}{%
+  \end{longtable}\vspace{-1.5em}
+}
+
+% Строка-раздел внутри таблицы
+\newcommand{\grp}[1]{\multicolumn{3}{|l|}{\textit{#1}}\\ \hline}
+
+% Таблица тегов OPC
+\newenvironment{tagtable}{%
+  \footnotesize
+  \begin{longtable}{|L{3.4cm}|L{4.6cm}|L{7.0cm}|}
+  \hline
+  \textbf{Описание} & \textbf{Тег в PHD} & \textbf{Тег АСУТП}\\ \hline
+  \endhead
+}{%
+  \end{longtable}
+}
+
+\textbf{Таблица обменов}
+{\small
+\begin{longtable}{|p{16mm}|p{32mm}|p{70mm}|p{30mm}|}
+\hline
+\textbf{Номер} & \textbf{Наименование} & \textbf{Описание} & \textbf{Направление}\\ \hline
+\endhead
+\ref{exchange:Tambour7} & Tambour7 & Получение данных о регистрации нового тамбура на БДМ7 & MES $\to$ OPC\\ \hline
+\ref{exchange:Tambour9} & Tambour9 & Получение данных о регистрации нового тамбура на КДМ9 & MES $\to$ OPC\\ \hline
+\ref{exchange:Packing7} & Packing7 & Управление/обмен данными с транспортно-упаковочной линией 7 (ТУЛ7) & TCP $\to$ MES\\ \hline
+\ref{exchange:Packing9} & Packing9 & Управление/обмен данными с транспортно-упаковочной линией 9 (ТУЛ9) & TCP $\to$ MES\\ \hline
+\ref{exchange:Winder9} & Winder9 & Управление/обмен данными с ПРС9 & TCP $\to$ MES\\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{60_Equip/exchange_scheme.png}
+    \caption{Принципиальная схема информационного обмена с цеховым оборудованием}
+    \label{fig:equip_scheme}
+\end{figure}
+
+
+

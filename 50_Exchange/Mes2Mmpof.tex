@@ -1,0 +1,208 @@
+\subsubsection{\orange{Выгрузка данных по отгрузочным спецификациям (MES => ММПОФ)}}
+\label{exchange:Mes2Customer_Common}
+
+На стороне MES необходимо реализовать сервис обмена, который отправляет отгрузочные спецификации клиенту (ММПОФ) в очередь Yandex Message Queue (YMQ). 
+
+Решение по выгрузке данных отгрузочных спецификаций (Delivery Spectification Integration, DSI) между MES и клиентами обеспечивает автоматизацию процесса передачи спецификаций между организациями.
+
+На стороне MES будет создан сервис по отправке данных отгрузочных спецификаций клиентам. Обмен данными производится в следующем порядке:
+\begin{itemize}
+    \item После завершении заявки на отгрузку с типом <<отгрузка клиенту>> в MES формируется запись в таблице очереди обмена о необходимости ее передачи клиенту (см. таблица \ref{table:Mes2Customer_Queue}).
+    \item Сервис обмена с заданной периодичностью проверяет очередь на предмет необработанных записей.
+    \item По каждой необработанной записи сервис обмена проверяет необходимость отправки данных по отгрузке. 
+    \begin{itemize}
+    \item Если грузополучатель заявки отсутствует в списке грузополучателей для обмена (см. таблицу \ref{table:Mes2Customer_Sett}) - система отмечает запись обработанной. 
+    \item Если грузополучатель заявки присутствует в списке грузополучателей для обмена (см. таблицу \ref{table:Mes2Customer_Sett}) - система загружает заявку и формирует данные для выгрузки в формате json строки. 
+    \item Сформированная строка с данными отгрузочной спецификации отправляется в очередь сообщений Yandex Message Queue с соответствующим идентификатором группы
+    \item Сервис обмена на стороне MES фиксирует статус выполнения запроса
+    \end{itemize}    
+     \item Со стороны клиента (ММПОФ) данные спецификации из очереди загружаются в систему заказчика
+\end{itemize}
+
+Подтверждение от ММПОФ в MES не возвращается — успехом считается приём сообщения очередью.
+
+\paragraph*{Очередь обмена}\mbox{}\\
+
+Структура таблицы очереди сообщений \textbf{CustQueueOutput} для обмена отгрузочными спецификациями с клиентами (ММПОФ) показана ниже:
+\pc
+\footnotesize
+\begin{longtable}{|p{40mm}|p{30mm}|p{78mm}|}
+\hline
+{\bf Наименование} & {\bf Тип данных} &   {\bf Комментарий} \\
+    \hline
+PackCreateDate & дата/время	& Дата создания сообщения на отправку \\ \hline
+PackType & 	int	& 	Тип функции обмена (1-отгрузочная спецификация)\\ \hline
+ProcessDate & 	дата/время	& 	Дата обработки \\ \hline
+ProcessResult & 	bool	& 	Результат (ок/ошибка) \\ \hline
+ProcessError & 	text		& Текст ошибки \\ \hline
+PackObjectId & 	int64	& 	Ид. объекта в MES (ид.заявки на отгрузку)\\ \hline
+PackObjectDescr & 	varchar(100)	& 	Описание объекта (например, номер заявки) \\ \hline
+PackObjectRowId & 	int64	& Ид. записи объекта в MES  \\ \hline
+PackObjectActionType & 	varchar(20) & Описание действия/операции с объектом (TranspClosed) \\ \hline
+PackBody & 	text		& Значение параметра вызова функции (json) \\ \hline
+AttemptsPlan & 	int	& 	Плановое кол-во попыток отправки данных\\ \hline
+AttemptsFact & 	int	& 	Фактическое кол-во попыток отправки данных\\ \hline
+SentDate & 	дата/время	& 	Дата последней попытки отправки данных \\ \hline
+% MqMessageId & varchar(100) & MessageId, который YMQ присваивает сам при приёме (вида 765ff4d2-fa4bc83-…); \\ \hline
+% MqGroupId & int & Группа, в которую ушло сообщение \\ \hline
+\caption{Структура очереди обмена из MES в ММПОФ - CustQueueOutput}
+\label{table:Mes2Customer_Queue}
+\end{longtable}  
+\normalsize
+
+\paragraph*{Таблица настройки грузополучателей для отправки данных}\mbox{}\\
+
+Структура таблицы настройки грузополучателей \textbf{CustQueueShipSettings} для обмена с клиентами по отгрузочным спецификациям показана ниже
+\pc
+\footnotesize
+\begin{longtable}{|p{40mm}|p{30mm}|p{78mm}|}
+\hline
+{\bf Наименование} & {\bf Тип данных} &   {\bf Комментарий} \\
+    \hline
+IdConsignee & int64	& Ид. грузополучателя  \\ \hline
+MqGroupId & строка(100)	& Идентификатор группы очереди сообщений Yandex Message Queue \\ \hline
+\caption{Структура таблицы настройки грузополучателей для обмена отгрузочными спецификациями}
+\label{table:Mes2Customer_Sett}
+\end{longtable}  
+\normalsize
+
+\paragraph*{Формат сообщения}\mbox{}\\
+
+Сообщение сохраняет формат текущего решения POFDSI (шапка + массив элементов), чтобы приложение-подписчик ММПОФ не пришлось менять.
+
+\begin{verbatim}
+{
+  "id": "<CustQueueOutput.Id>",
+  "load_id": "83794",
+  "vehicle_id": "X007TC96",
+  "cons_name": "ООО \"ММПОФ ПЭКЭДЖИНГ\"",
+  "adress": "188508, РОССИЯ, ...",
+  "update_type": "ОТГРУЗКА",
+  "update_date": "2026-04-17 11:42:41.473",
+  "items": [
+    {
+      "id": "1",
+      "spec_id": "<id шапки>",
+      "customer_name": "ООО \"ММПОФ ПЭКЭДЖИНГ\"",
+      "customer_po": "5787 Акцепт",
+      "unit_id": "4932287435",
+      "netto": "390.0000",
+      "length_linea": "2100.0000",
+      "spec_name": "KAMA STRONG GC2 SB",
+      "bwt_sold": "335.0000",
+      "width": "90.0000",
+      "length": "59.0000",
+      "update_type": "ОТГРУЗКА",
+      "update_date": "2026-04-17 11:42:41.473"
+    }
+  ]
+}
+\end{verbatim}
+
+
+Параметры строки:
+\footnotesize
+\begin{longtable}{|p{35mm}|p{65mm}|p{60mm}|}
+\hline
+\textbf{Поле} & \textbf{Значение} & \textbf{Источник в MES} \\ \hline
+\multicolumn{3}{|c|}{\textbf{Шапка}} \\ \hline
+id & Ид. пакета & CustQueueOutput.Id \\ \hline
+load\_id & Номер спецификации (заявки на отгрузку) & Заявка на отгрузку. Номер документа (DocTransp.DocNum) \\ \hline
+vehicle\_id & Номер машины & Заявка на отгрузку. Номер транспорта  (DocTransp.TranspName)\\ \hline
+cons\_name & Наименование грузополучателя & Заявка на отгрузку. Грузополучатель. Наименование (DocTransp.IdConsignee => SprCustomer.Name)\\ \hline
+ adress & Адрес выгрузки & Заявка на отгрузку. Адрес выгрузки (DocTransp.AddressUnload) \\ \hline
+update\_type & ОТГРУЗКА или КОРРЕКТИРОВКА & см. 4.3 \\ \hline
+update\_date & Дата/время формирования пакета, yyyy-MM-dd HH:mm:ss.fff & Дата сервера \\ \hline
+
+\multicolumn{3}{|c|}{\textbf{Позиции}} \\ \hline
+ id & Ид. строки в MES & Ид.позиции расходного ордера заявки (DocShipmentItem.Id) \\ \hline
+ spec\_id & Ид. шапки (равен id пакета) & CustQueueOutput.Id \\ \hline
+ 
+ customer\_name & Наименование клиента (покупателя) & Заявка на отгрузку. Заказчик (\red{DocTransp.\-IdCustomer => SprCustomer.\-Name}) ИЛИ \newline Заявка на отгрузку. Расходный ордер. Продукт. Строка ЗК. ЗК. Заказчик (\red{DocShipmentItem.\-IdProduct => DocRoll.\-IdOrderItem => DocOrderItem.\-IdOrder => DocOrder.\-IdCustomer => SprCustomer.\-Name})\\ \hline
+
+  customer\_po & Номер заказа клиента (покупателя) & \red{\textbf{Номер заказа заказчика} ИЛИ Номер заказа клиента ERP} Заявка. Расходный ордер. (DocShipment.\-IdOrderItem => DocOrderItem.\-IdOrder => DocOrder.\-CustomerNumDoc\\ \hline
+
+ unit\_id & Номер рулона / паллеты & Заявка. Расходный ордер. Номер продукции (DocShipmentItem.\-IdProduct => DocRoll.\-DocNum)\\ \hline
+
+ netto & Вес нетто, кг & Вес нетто. (DocShipmentItem.\-IdProduct => DocRoll.\-WeightNet)\\ \hline
+
+ length\_linea & Для рулонов — метраж m2, для паллет — количество листов & Заявка. Расходный ордер. Продукция. Для рулонов (DocShipmentItem.\-IdProduct => DocRoll.\-Width /1000 * DocRoll.\-Length / 1000 ). Для листов  (DocShipmentItem.\-IdProduct => DocRoll.\-SheetsCnt) \\ \hline
+ 
+ spec\_name & Марка продукции & Марка продукции (DocShipmentItem.\-IdProduct => DocRoll.\-IdPaperGrade => SprPaperGrade.IdProductType => SprProductType.\-Name) \\ \hline
+ bwt\_sold & Граммаж, г/м2 & Масса м2 показателя марки продукции (DocShipmentItem.\-IdProduct => DocRoll.\-IdPaperGrade => SprPaperGrade.Grammage)\\ \hline
+ width & Ширина (листа / рулона), см & (DocShipmentItem.\-IdProduct => DocRoll.\-Width /10 )\\ \hline
+ 
+ length & Длина листа, см & Длина (DocShipmentItem.\-IdProduct => DocRoll.\-Length / 10 ). \\ \hline
+ 
+ update\_type, update\_date & & Как в шапке \\ \hline
+\hline
+\caption{Описание параметров json строки}
+\label{table:Mes2Customer_json}
+\end{longtable}  
+\normalsize
+
+
+\paragraph*{Атрибуты отправки в FIFO-очередь}\mbox{}\\
+ \footnotesize
+\begin{longtable}{|p{40mm}|p{60mm}|p{65mm}|}
+\hline
+\textbf{Атрибут} & \textbf{Значение} & \textbf{Описание} \\ \hline
+MessageGroupId & CustQueueShipSettings.MqGroupId грузополучателя &
+Порядок FIFO внутри группы; клиент читает свою группу \\ \hline
+MessageDeduplicationId & CustQueueOutput.Id & Повтор того же пакета в течение 5 минут не создаст дубля (например, если ответ YMQ потерялся по таймауту) \\ \hline
+\label{table:Mes2Customer_json2}
+\end{longtable}  
+\normalsize
+
+\paragraph*{Отправка в Yandex Message Queue}\mbox{}\\
+
+Отправка идёт через библиотеку AWSSDK.SQS версии ниже 3.7.300: YMQ совместим с API Amazon SQS. Параметры подключения и отправки:
+
+ \footnotesize
+ \begin{longtable}{|p{60mm}|p{85mm}|}
+ \hline
+ \textbf{Атрибут} & \textbf{Описание/значение} \\ \hline
+ MqEndpoint & Файл настроек: \url{https://message-queue.api.cloud.yandex.net} \\ \hline
+ MqRegion & Файл настроек: ru-central1 \\ \hline
+ MqQueueUrl & Файл настроек: \url{https://message-queue.api.cloud.yandex.net/b1gpmkggptr6f65ivrek/dj600000003tt7c006b4/pofdsi-test-mq.fifo} \\ \hline
+ MqKeyId & Файл настроек: идентификатор ключа доступа \\ \hline
+ MqKeySecret & Файл настроек: секретный ключ  \\ \hline
+ MqTimeoutSeconds & Файл настроек: 30 \\ \hline
+ MqGroupId & Идентификатор группы, берется по грузополучателю (см. \ref{table:Mes2Customer_Sett})\\ \hline
+
+ ExecInterval & Файл настроек: Интервал обмена, 600 сек \\ \hline 
+ MaxTaskDuration &  Файл настроек: макс. время выполнения, 1200 \\ \hline
+ CustRepeatPeriod & Константы MES: пауза между попытками, сек  \\ \hline
+ CustAttemptsPlan & Константы MES: число попыток для новой записи   \\ \hline
+  \end{longtable}  
+ \normalsize
+
+Успехом считается ответ YMQ с непустым MessageId.
+
+
+\paragraph*{Логгирование}\mbox{}\\
+    Для фиксации событий работы сервиса используются лог-файлы, их можно найти в папке Logs. Для удобства все логи в Logs сортируются по дате, на каждую дату создается отдельная папка. Внутри папки за определенную дату расположены файлы:
+\begin{itemize}
+    \item Debug.log - в данном файле содержатся события, которые могут быть полезны в процессе отладки и информационные сообщения (информация о дате и времени начала обмена, а также информация по данным, которые были переданы и т.д.)
+    \item Error.log - В файле содержится информация по ошибкам, возникшим при обмене.
+    \item Info.log – содержит информацию по вызовам функций, которые были переданы в ERP, и ответы на них.
+\end{itemize}
+
+
+% Также при каждом вызове сообщения из очереди на отправку данных, сервис фиксирует лог вызова в таблице 
+% \pc
+% \footnotesize
+% \begin{longtable}{|p{40mm}|p{30mm}|p{78mm}|}
+% \hline
+% {\bf Наименование} & {\bf Тип данных} &   {\bf Комментарий} \\
+%     \hline
+% IdCustQueueOutput & int64 & Ид. сообщения на отправку из очереди \\ \hline
+% PackGuid & 	строка(36) & GUID пакета отправки данных \\ \hline
+% PackBody & 	text		& Значение параметра вызова функции (json) \\ \hline
+% ProcessDate & 	дата/время	& 	Дата обработки \\ \hline
+% ProcessResult & bool	& 	Результат (ок/ошибка) \\ \hline
+% ProcessError & 	text	& Текст ошибки \\ \hline
+% \caption{Структура логгирования отправки данных из очереди обмена из MES в ММПОФ}
+% \label{table:Mes2Shipment_QueueLog}
+% \end{longtable}  
+% \normalsize

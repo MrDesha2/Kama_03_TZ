@@ -1,0 +1,69 @@
+\subsubsection{\orange{Выгрузка данных <<Заказ на производство (объем производства)>> (ERP => MES) (в проработке)}}
+\label{exchange: ERP2MES_GetOrderSheeterProd}
+
+В соответствии с периодом регламентного задания (или по запросу пользователя) система 1С:ERP должна вызвать функцию GetOrderSheeterProd web-сервиса для получения объема произведенной продукции по заказам на производство из MES системы.
+
+\textbf{Имя функции сервиса:} GetOrderSheeterProd
+
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{40mm}|p{25mm}|p{85mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\ \hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\ \hline
+DateStart & дата/время & Дата начала \\
+\hline
+DateFinish & дата/время & Дата окончания \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки \\
+\hline
+Data & \multicolumn{2}{|l|} {массив структур } \\ \hline
+    \quad OrderManGUID & строка & GUID заказа на производство из ERP\\ \hline
+    \quad WeightProd & decimal & Объем \textbf{в кг} выпуска готовой продукции по заказу на производство (только по заказам на выпуск ГП)\\ \hline
+\caption{Параметры функции GetOrderSheeterProd (* - обязательные параметры)}
+\label{table:ERP2MES_GetOrderSheeterProd}
+\end{longtable}  
+\normalsize
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск в MES активных (не закрытых) заказов на производство \textbf{ЛИСТОВОЙ готовой продукции}, у которых \textbf{дата заказа (DocDate)} попадает в указанный период
+    \item Для каждого заказа получает объем выполнения.
+    \item Возвращает массив полученных данных в ответе на запрос ERP
+\end{itemize}
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ { 
+   "DateStart": "2026-10-01T00:00:00Z",
+   "DateFinish": "2026-10-31T23:59:59Z"
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+  "Status": 0,
+  "ErrorMsg": "",
+  "Data": [
+    {
+      "OrderManGUID": "123e4567-e89b-12d3-a456-426614174000",
+      "DatePlanCompletion": "2026-10-14T15:30:00Z"
+    },
+    {
+      "OrderManGUID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "WeightProd": "18965"
+    }
+  ]
+}
+\end{verbatim}

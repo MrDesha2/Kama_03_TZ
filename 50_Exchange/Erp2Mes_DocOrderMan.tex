@@ -1,0 +1,224 @@
+\subsubsection{Выгрузка данных документа <<Заказ на производство>> (ERP => MES)}
+\label{exchange: ERP2MES_OrderMan}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP данных документа <<Заказ на производство>>.
+
+\textbf{Имя функции сервиса:} SendOrderMan
+
+\textbf{Описание}:
+
+После проведения пользователем заказа клиента, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendOrderMan web-сервиса для создания/изменения записи справочника <<Заказ на производство>> в MES системе.
+
+Параметры функции:
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+    GUID* & строка & GUID заказа на производство в ERP \\ \hline
+    DocNum* & строка & Номер ЗП в ERP \\ \hline
+    DocDate* & дата/время & Дата ЗП в ERP \\ \hline
+    % OrderGUID & строка & GUID заказа клиента в ERP \\ \hline
+    OrderItemGUID & строка & GUID строки заказа клиента в ERP \\ \hline
+    CustomerGUID* & строка & GUID заказчика \\ \hline
+    ConsigneeGUID* & строка & GUID грузополучателя \\ \hline 
+    OrderItemComment & строка & Комментарий из строки ЗК в ERP (комментарий от ОКС)\\ \hline
+    CustOrdDesc & строка & Доп. маркировка на этикетку (от клиента)\\
+    \hline     
+    PlanShipmentDate* & дата/время & Запрошенная клиентом дата отгрузки \\ \hline 
+    IsImportant*	& bool	& Признак "важный" строки ЗК\\ \hline 
+
+    ShipType* &	int	 & Тип отгрузки: 1-по заказу, 2-по артикулу \\ \hline 
+    Quantity &	numeric(15, 3)	& Заказанный вес (нетто)	в тоннах\\ \hline 
+    ProductClass* &	int & Класс продукции:	1-рулон, 2-лист \\ \hline 
+    Grade* & строка & Марка продукции ('GC1PB')\\ \hline 
+    Grammage* & numeric(4, 1) & Граммаж (230.0)\\ \hline 
+    ProductCategory* & int & Категории продукции: 1-сортовая, 2-отбор \\    \hline 
+    Width* &	int & Формат рулона/ ширина листа, мм \\     \hline 
+    Diameter & int & Диаметр рулона, мм ([0] для листов)\\     \hline 
+    Core &	строка	& Гильза (76/152/305) ([0] для листов)\\     \hline 
+    Length & int & Длина, мм ([0] для рулонов)\\     \hline 
+    PalletType & int & Тип паллеты: 1-стопка, 2-флаги, 3-пачки ([0] для рулонов)\\     \hline 
+    RollQuantityInPack & int &	Количество рулонов в упаковке (0 если не заполнено в ERP) \\     \hline 
+    PalletStackQuantity	& int &	Количество стопок в паллете (0 если не заполнено в ERP)\\     \hline 
+    IsDeleted* & bool & Признак ''необходимо удалить"' (true/false)\\ \hline    
+    ExternalCodeOV & строка & Ид. заказа OptiVision\\ \hline 
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки  \\
+\hline
+\caption{Параметры функции SendOrderMan (* - обязательные параметры)}
+\label{table:ERP2MES_SendOrderMan}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+    {
+      "GUID": "4a8c9e2b-71f3-4d89-9a22-3e5f7b8c9d01",
+      "DocNum": "ORD-2026-001",
+      "DocDate": "2026-08-07T10:00:00Z",
+      "OrderItemGUID": "1b9d8c7a-62e4-4f58-8b11-2d4e6f7a8b92",
+      "CustomerGUID": "7f8e9d0c-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+      "ConsigneeGUID": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+      "OrderItemComment": "Упаковать в усиленную влагостойкую пленку",
+      "PlanShipmentDate": "2026-08-15T18:00:00Z",
+      "IsImportant": true,
+      "ShipType": 1,
+      "Quantity": 24.550,
+      "ProductClass": 1,
+      "Grade": "EC+",
+      "Grammage": 80.0,
+      "ProductCategory": 1,
+      "Width": 1050,
+      "Diameter": 1200,
+      "Core": "152",
+      "Length": 0,
+      "PalletType": 0,
+      "RollQuantityInPack": 0,
+      "PalletStackQuantity": 0,
+      "IsDeleted": false,
+      "CustOrdDesc": "доп. маркировка",
+      "ExternalCodeOV": "123456-01"
+    }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 1,
+ "ErrorMsg": "Ошибка при создании артикула"
+}
+\end{verbatim}
+
+
+\textbf{Алгоритм обработки данных:}
+
+    Из ERP, в MES будут проступать данные по заказу производства. Система, при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск записи в таблице «Заказ производства» c ExtOrdGuid = InpData.GUID
+
+        \item Если запись заказа НЕ найдена (СОЗДАНИЕ): создает запись заказа на основании значений входных параметров (см. таблицу \ref{table:ERP2MES_OrderMan}).
+        \item Если запись заказа найдена И IsDeleted=НЕТ (ИЗМЕНЕНИЕ):
+         \begin{itemize}
+         \item если \textbf{признак ''принятый в план'' = НЕТ} => можно менять любые поля (см. таблицу \ref{table:ERP2MES_OrderMan});
+         \item если \textbf{признак ''принятый в план'' = ДА}  => можно менять только поля: ConsigneeGUID, ShipType.
+        \end{itemize}
+
+       \item Если запись строки заказа найдена И \textbf{IsDeleted=ДА} (УДАЛИТЬ/ОТМЕНИТЬ):
+         \begin{itemize}
+            \item если \textbf{признак ''принятый в план'' = ДА}  => \red{ошибка}
+            \item если \textbf{признак ''принятый в план'' = НЕТ} => закрывает заказ на производство
+        \end{itemize}
+
+\end{itemize}
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{20mm}|p{40mm}|p{60mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Заказ на производство (DocOrderMan)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+\hline
+
+    BaseNum & int8 & Номер (базовый) & генерируется в MES \\ \hline
+    DocNum & varchar(15) & Номер (полный) & DocNum (для ЗП на мат.рулоны добавляется ''-R'') \\ \hline
+    DocDate & timestamp(0) & Дата документа &  DocDate\\ \hline
+    ExtOrdProdNum & varchar(15) & Номер планового заказа & заполнить по OrderItemGUID (номер ЗК) \\ \hline
+    ExtOrdProdPosNum & varchar(6) & Позиция ЗП & заполнить по OrderItemGUID (позиция ЗК)\\ \hline
+    ExtOrdNum & varchar(15) & Заказ клиента & ExternalCodeOV (Ид. заказа OptiVision)\\ \hline 
+    ExtOrdPosNum & varchar(6) & Номер позиции заказа & - \\ \hline
+    ExtOrdGuid & varchar(36) & Ид. заказа производства в ERP & GUID\\ \hline
+    ExtOrdMaterial & varchar(18) & код материала в ERP & [null]\\ \hline
+    ExtOrdCountry & varchar(4) & Страна & [null]\\ \hline
+    DocStatus & int4 & Статус выполнения & [Новый]\\ \hline
+    IdCustomer & int8 & Заказчик & Поиск в справочнике контрагентов по ExternalCode = CustomerGUID\\ \hline
+    IdConsignee & int8 & Получатель & Поиск в справочнике контрагентов по ExternalCode = ConsigneeGUID\\ \hline
+    ManDate & timestamp(0) & Запрошенная дата отгрузки & PlanShipmentDate\\ \hline
+    ManDateMax & timestamp(0) & Запрошенная дата отгрузки & PlanShipmentDate\\ \hline
+    ManDateForPlan & timestamp(0) & Запрошенная дата отгрузки для плана & PlanShipmentDate\\ \hline
+    ManDateInVolPlan & timestamp(0) & Дата производства в объемном плане & [null]\\ \hline
+    SaleGoodsType & int4 & Направление & [ГП] (для ЗП на мат.рулоны [ПФ])\\ \hline
+    IdOrderItem & int8 & Заказ клиента & Поиск в позициях заказа клиента по OrderItemGUID\\ \hline
+    & & & \\ \hline
+    Quantity & numeric(15, 3) & Количество для выработки & Quantity\\ \hline
+    QuantityMin & numeric(15, 3) & Мин. количество для выполнения & Quantity <<->> из справочника толеранса по весу заказа
+    \\ \hline
+    QuantityMax & numeric(15, 3) & Макс. количество для выполнения & Quantity <<+>> из справочника толеранса по весу заказа
+    \\ \hline
+    WeightGross & numeric(15, 3) & Брутто & расчет \\ \hline
+    WeightNet & numeric(15, 3) & Нетто & расчет\\ \hline
+    WeightMin & numeric(15, 3) & Мин. вес для выполнения & расчет\\ \hline
+    WeightMax & numeric(15, 3) & Макс. вес для выполнения & расчет\\ \hline
+    RollQuantity & int4 & Кол-во рулонов & расчет\\ \hline
+    RollWeightNet & numeric(15, 3) & Вес 1 рулона, нетто & расчет\\ \hline
+    RollWeightGross & numeric(15, 3) & Вес 1 рулона, брутто & расчет\\ \hline
+    PalletQuantity & int4 & Кол-во поддонов / паллет & расчет\\ \hline
+    PalletWeightNet & numeric(15, 3) & Вес нетто 1 паллеты(с учетом стопок), кг & расчет\\ \hline
+    PalletWeightGross & numeric(15, 3) & Вес брутто 1 паллеты(с учетом стопок), кг & расчет\\ \hline
+     & & & \\ \hline
+    IsAccepted & bool & признак "Принят в план" ("блокирован...) & [false]\\ \hline
+    IsClosed & bool & Признак закрытия & IsDeleted\\ \hline
+    IsStandard & bool & Признак "Подкрой" & [false]\\ \hline
+    Priority & int4 & Приоритет & [нормальный] \\ \hline
+    IsOwn & bool & Признак "Для собственных нужд" & [false]\\ \hline
+    IsImportant & bool & Признак "важный" & IsImportant \\ \hline
+    ExpOrdComment & varchar(100) & Комментарий ERP & Comment\\ \hline
+    IsExternalChanged & bool & признак "Заказ изменен в ERP" & [true]\\ \hline
+    IdHeap & int8 & Ид. котлового заказа & [null]\\ \hline
+    IsHeap & bool & Признак - котловой & [null]\\ \hline
+    CustOrdNum & varchar(20) & Номер заказа от клиента & [null]\\ \hline
+    CustOrdDesc & varchar(300) & Особые отметки от клиента & CustOrdDesc\\ \hline
+    Comment & varchar(100) & Комментарий & [null]\\ \hline
+    IdPalletSpec & int8 & Паллета & [null]\\ \hline
+    IdTray & int8 & Поддон & [null]\\ \hline
+    IdTrayFact & int8 & Поддон(факт) & [null]\\ \hline
+    PalletWeightTray & numeric(15, 3) & Вес оснастки(поддон, крышка...) & [0]\\ \hline
+    IdPlanUnit & int8 & Блок плана & [null]\\ \hline
+    ShipType & int2 & Тип отгрузки & ShipType\\ \hline
+     & & & \\ \hline
+    IdNomenclature & int8 & Артикул  & Поиск в справочнике артикулов по реквизитам, если не найден => создается автоматически: SS - заполнять по характеристикам листа, RR - заполнять по характеристикам рулона, RS - [null]\\ \hline
+    ProductClass & int4 & Класс продукции  & ProductClass: SS - [лист], RR - [рулон], RS - [рулон]\\ \hline     
+    ProductCharacteristic & int4 & Характеристики продукции & ProductClass: SS - [лист], RR - [рулон], RS - [лист]\\ \hline
+    
+IdPaperGrade & int8 & Пкз.марки & Поиск в справочнике пкз.марок по: Grade + Grammage + ProductCategory (сорт/отбор)\\ \hline
+Width & int4 & Формат рулона (мм) / Ширина листа & Width\\ \hline
+WidthMin & int4 & Мин. формат рулона (мм) & Width -(из справочника толеранса)\\ \hline
+WidthMax & int4 & Макс. формат рулона (мм) & Width +(из справочника толеранса)\\ \hline
+Diameter & int4 & Диаметр рулона (мм) & SS- [null], RR - Diameter, RS - константы (ImpRsCartDefDiam, ImpRsPaperDefDiam)\\ \hline
+DiameterMin & int4 & Мин. диаметр рулона (мм) & Diameter-(из справочника толеранса)\\ \hline
+DiameterMax & int4 & Макс. диаметр рулона (мм) & Diameter+(из справочника толеранса)\\ \hline
+
+Length & int8 & Длина, мм & SS - Length, RR - [null], RS - [null]\\ \hline
+LenMin & int8 & Длина мин., мм & Length-(из справочника толеранса)\\ \hline
+LenMax & int8 & Длина макс., мм & Length+(из справочника толеранса)\\ \hline
+IdCore & int8 & Гильза & SS - [null], RR - поиск в справочнике гильз по ExternalCode = Core (76/152/305), RS - константы (ImpRsCartDefCore, ImpRsPaperDefCore)\\ \hline
+Layers & int2 & Слои & [1]\\ \hline
+PalletType & int4 & Тип паллеты & SS- PalletType, RR - [null], RS - [null]\\ \hline
+SheetInStackQuantity & int4 & Кол - во листов в стопке(желаемое) & SS - из SprPaperGrade (кол-во листов в стопке). Если тип паллеты="Пачки", то делать кратно кол-ву листов в пачке (округляя вверх), RR - [null], RS - [null] \\ \hline
+SheetInBoxQuantity & int4 & Количество листов в пачке & SS - из SprPaperGrade (кол-во листов в пачке), RR - [null], RS - [null]\\ \hline
+PalletStackQuantity & int4 & Количество стопок в паллете & SS- Если [NULL], то расчет на стороне MES (зависит от формата листа в ЗК, меньшая из сторон <= 450 (константа) ИЛИ большая из сторон <=750 (константа)  => 2 стопки, иначе =>1 ), Если не [NULL] => берем из ERP , RR - [null], RS - [null]\\ \hline
+RollSide & int4 & Сторона намотки рулона & SS- [null], RR - [внешняя], RS [внешняя]\\ \hline
+SheetSide & int4 & Сторона листа & SS-[внешняя], RR - [null], RS - [null]\\ \hline
+RollQuantityInPack & int4 & Количество рулонов в упак. & SS- [null], RS - [1], RR-Если [NULL], то расчет на стороне MES (зависит от формата рулона, если Width < 55 (RollWidth4Pair) => 2, иначе 1), Если не [NULL] => берем из ERP\\ \hline
+IsWrapNeed & bool & Признак "Нужна упаковка" & true\\ \hline
+IdWrapType & int8 & Упаковка & 
+SS - заполнять по-умолч из MES SprWrapType по ProductClass \newline
+RR - заполнять по-умолч из MES SprWrapType по ProductClass \newline
+RS - константы ImpRsCartDefWrap, ImpRsPaperDefWrap \\ \hline
+
+    \hline
+\caption{Принцип заполнения ''Заказ на производство'' по входным параметрам функции}
+\label{table:ERP2MES_OrderMan}
+\end{longtable}  
+\normalsize

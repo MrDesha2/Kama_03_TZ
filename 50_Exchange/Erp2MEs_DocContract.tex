@@ -1,0 +1,109 @@
+\subsubsection{Выгрузка данных документа <<Договор контрагента>> (ERP => MES)}
+\label{exchange: ERP2MES_Contact}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP элемента справочника <<Договор контрагента>>.
+
+\textbf{Имя функции сервиса:} SendContract
+
+\textbf{Описание}:
+
+После создания/изменения пользователем данных договора, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendContract web-сервиса для создания/изменения записи справочника <<Договор контрагента>> в MES системе.
+
+Функция должна создать/изменить элемент справочника <<Договор контрагента>>, заполнить свойства элемента параметрами, переданными на вход сервиса.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+GUID & строка &  Ид. договора в ERP \\
+\hline
+CustomerGUID* & строка & Ид. контрагента в ERP \\
+\hline
+DocNum* & строка & Номер договора \\
+\hline
+DocDate* & дата/время & Дата/время заключения договора \\
+\hline
+Comment & строка & Примечание \\
+\hline
+
+IsClosed* & bool & Признак закрытия \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки  \\
+\hline
+\caption{Параметры функции SendContract (* - обязательные параметры)}
+\label{table:ERP2MES_Contract}
+\end{longtable}  
+\normalsize
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+  "GUID": "9b86e749-ce71-11eb-b2db-005056ae9ae5",
+  "CustomerGUID": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+  "DocNum": "Договор 125 от 01.01.2026",
+  "DocDate": "2026-08-07T14:15:00Z",
+  "Comment": "",
+  "IsClosed": false
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 301,
+ "ErrorMsg": "Контрагент не найден"
+}
+\end{verbatim}
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск записи в справочнике «Договор контрагента» c ExternalCode = InpData.GUID
+    \item Если запись НЕ найдена, то создает запись на основании значений входных параметров (см.таблицу \ref{table:ERP2MES_Contract_fill}).
+    \item Если запись найдена, обновляет значения соответствующих полей (см. таблицу \ref{table:ERP2MES_Contract_fill})
+\end{itemize}
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{50mm}|p{45mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Договоры контрагентов (DocContract)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+    \hline
+    IdCustomer & int64 & Контрагент & Поиск в справочнике контрагентов по CustomerGUID\\
+    \hline
+    DocNum & строка(100) &  Номер договора & DocNum\\
+    \hline
+    DocDate & дата/время &  Дата договора & DocDate\\
+    \hline
+    DateFrom & дата/время &  Период действия с & [null]\\
+    \hline
+    DateTo & дата/время &  Период действия по & [null]\\
+    \hline
+    Comment & строка(300) &  Комментарий & Comment\\
+    \hline
+    ExternalCode & строка(36) & Код внешней системы & GUID\\
+    \hline
+    IsClosed & bool & Признак "завершен" & [false]\\
+    \hline
+\caption{Принцип заполнение справочника MES по входным параметрам функции}
+\label{table:ERP2MES_Contract_fill}
+\end{longtable}  
+\normalsize
+

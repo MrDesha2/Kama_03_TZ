@@ -1,0 +1,36 @@
+\subsection{Требования к правилам обмена с системой 1С:ERP (ERP => MES)}
+
+    % Erp2Mes
+    \input{50_Exchange/Erp2MEs_Common.tex} % общее
+    % Справочники
+    \input{50_Exchange/Erp2MEs_SprCustomer.tex} % контрагенты
+    % Документы
+    \input{50_Exchange/Erp2MEs_DocContract.tex} % договоры контрагентов
+    \input{50_Exchange/Erp2MEs_DocOrder.tex} % ЗК
+    \input{50_Exchange/Erp2Mes_DocOrderMan.tex} % ЗП
+
+    \input{50_Exchange/Erp2MEs_ReserveDataGet.tex} % ЗК - получить данные для резервирования
+    \input{50_Exchange/Erp2MEs_ReserveDataSend.tex} % ЗП - отправить  данные для резервирования
+
+    % склады
+    \input{50_Exchange/Erp2MEs_DocWarehReceive.tex} %
+    \input{50_Exchange/Erp2MEs_DocWarehShipCustomer.tex} %
+    \input{50_Exchange/Erp2MEs_DocWarehShip3PL.tex} %
+    \input{50_Exchange/Erp2Mes_DocTransp.tex} %
+    
+    % плановая дата выполнения заказа на производство
+    \input{50_Exchange/Erp2MEs_GetOrderDateCompletition.tex} %
+    \input{50_Exchange/Erp2MEs_SprTray.tex} % поддоны
+    \input{50_Exchange/Erp2MEs_GetOrderSheeterProd.tex}
+    
+\subsection{Требования к правилам обмена с системой 1С:ERP (MES => ERP)}
+    % Mes2Erp
+    \input{50_Exchange/Mes2Erp_Common.tex} % общее
+    \input{50_Exchange/Mes2Erp_DocOrderStatus.tex} % ЗП - принят в план, КН, закрыт
+    \input{50_Exchange/Mes2Erp_DocOrderSwapError.tex}
+
+\subsection{Требования к правилам обмена данными по отгрузочным спецификациям (MES=>ММПОФ) (в проработке)}
+    \input{50_Exchange/Mes2Mmpof.tex} % общее
+
+\subsection{\orange{Требования к правилам обмена данными для личного кабинета клиента (MES=>ЛК) (в проработке)}}
+    \input{50_Exchange/Mes2LK_Common.tex} % общее

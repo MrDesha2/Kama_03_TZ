@@ -1,0 +1,234 @@
+\subsubsection{Выгрузка данных справочника <<Контрагенты>> (ERP => MES)}
+\label{exchange: ERP2MES_Customer}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP элемента справочника <<Контрагент>>.
+
+\textbf{Имя функции сервиса:} SendCustomer
+
+\textbf{Описание}:
+
+После создания/изменения пользователем данных контрагента, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendCustomer web-сервиса для создания/изменения записи справочника <<Контрагенты>> в MES системе.
+
+Функция должна создать/изменить элемент справочника <<Контрагенты>>, заполнить свойства элемента параметрами, переданными на вход сервиса.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+Code* & строка & Код \\
+\hline
+Name* & строка & Наименование \\
+\hline
+ExternalCode* & строка & Код внешней системы \\
+\hline
+FullName* & строка & Полное наименование \\
+\hline
+% ShortName & строка(100) & Аббревиатура, заполнить = Name  \\
+% \hline
+Inn & строка &  ИНН \\
+\hline
+Kpp & строка & КПП \\
+\hline
+Okpo & строка & ОКПО  \\
+\hline
+% IsProvider* & bool & Поставщик (заполнить = true) \\
+% \hline
+% IsCustomer* & bool & Потребитель (заполнить = true)  \\
+% \hline
+AddressActual & строка &  Фактический адрес  \\
+\hline
+AddressLegal & строка &  Юридический адрес  \\
+\hline
+AddressMailing & строка &  Почтовый адрес  \\
+\hline
+Comment & строка &  Комментарий  \\
+\hline
+% PaymentDelay* & int &  Отсрочка оплаты (заполнить = 0) \\
+% \hline
+CustType* & int & Тип организации: 1-Юридич./2-Физ.лицо /3-Юр за пределами РФ \\
+\hline
+IsDeleted* & bool & Признак удаления \\
+\hline
+AddressesDelivery & \multicolumn{2}{|l|} {массив структур AddressesDelivery } \\
+\hline
+    \multicolumn{3}{|c|}{структура AddressesDelivery} \\
+    \hline
+    ExternalCode* & строка & Код внешней системы \\
+    \hline
+    CountryCode* & строка & Код страны \\
+    \hline
+    CountryName* & строка & Наименование страны \\
+    \hline
+    Address* & строка & Адрес доставки \\
+    \hline
+    CustNameInAddress & строка & Наим. организации по данному адресу \\
+    \hline
+    Person & строка & Контактное лицо \\
+    \hline
+    Schedule & строка & Режим работы \\
+    \hline
+    Comment & строка & Комментарий \\
+    \hline
+   
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки \\
+\hline
+\caption{Параметры функции SendCustomer (* - обязательные параметры)}
+\label{table:ERP2MES_SendCustomer}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск записи в справочнике «Контрагенты» c ExternalCode = InpData.ExternalCode
+    \item Если запись НЕ найдена, то создает запись на основании значений входных параметров (см.
+таблица ниже).
+    \item Если запись найдена, обновляет значения соответствующих полей контрагента (см. таблица ниже)
+    \item Для каждой записи массива AddressesDelivery, система:
+    \begin{itemize}
+        \item производит поиск записи в таблице SprCustomerAddressDelivery с ExternalCode = InpData.AddressesDelivery[].ExternalCode
+        \item если запись НЕ найдена, то создает запись на основании значений входных параметров (см.
+таблица ниже).
+        \item если запись найдена, обновляет значения соответствующих полей адреса (см.
+таблица ниже).
+    \end{itemize}
+    
+    \item Загружает список всех адресов контрагента в БД. Для каждой записи производит поиск в массиве InpData.AddressesDelivery по ExternalCode. Если запись НЕ найдена, устанавливает признак IsDeleted = true.
+\end{itemize}
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{70mm}|p{25mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Контрагент (SprCustomer)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+\hline
+Code* & строка(11) & Код & Code\\
+\hline
+Name* & строка(100) & Наименование & Name\\
+\hline
+ExternalCode* & строка(36) & Код внешней системы & ExternalCode\\
+\hline
+FullName* & строка(300) & Полное наименование & FullName\\
+\hline
+ShortName & строка(100) & Аббревиатура & Name \\
+\hline
+Inn & строка(12) &  ИНН & Inn\\
+\hline
+Kpp & строка(9) & КПП &  Kpp\\
+\hline
+Okpo & строка(10) & ОКПО & Okpo \\
+\hline
+IsProvider* & bool & Поставщик & [true] \\
+\hline
+IsCustomer* & bool & Потребитель & [true] \\
+\hline
+AddressActual & строка(300) &  Фактический адрес & AddressActual \\
+\hline
+AddressLegal & строка(300) &  Юридический адрес & AddressLegal \\
+\hline
+AddressMailing & строка(300) &  Почтовый адрес & AddressMailing \\
+\hline
+Comment & строка(300) &  Комментарий & Comment \\
+\hline
+PaymentDelay* & int &  Отсрочка оплаты & [0]\\
+\hline
+CustType & int & Тип организации: 1-Юридич./2-Физ.лицо /3-Юр за пределами РФ & CustType \\
+\hline
+IsDeleted* & bool & Признак удаления &  IsDeleted\\
+\hline
+\caption{Принцип заполнение справочника MES по входным параметрам функции}
+\label{table:ERP2MES_Customer}
+\end{longtable}  
+\normalsize
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{60mm}|p{35mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Контрагент. Адреса доставки (SprCustomerAddressDelivery)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData.AddressesDelivery[]}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+    \hline
+    ExternalCode* & строка(36) & Код внешней системы & ExternalCode \\
+    \hline
+    IdCountry* & int64 & Ид. страны. & Поиск в справочнике <<Страны>> по CountryCode (создание если не найдено по: CountryCode + CountryName) \\
+    \hline
+    City* & строка(50) & Город & [-]  \\
+    \hline
+    Address* & строка & Адрес доставки & Address\\
+    \hline
+    Distance & int & Расстояние (км) & - \\
+    \hline
+    CustNameInAddress & строка & Наим. организации по данному адресу & CustNameInAddress\\
+    \hline
+    Person & строка & Контактное лицо & [null]\\
+    \hline
+    Schedule & строка & Режим работы & [null]\\
+    \hline
+    Comment & строка & Комментарий & [null]\\
+    \hline
+    IdLoadingTerms & int64 & Ид. условий погрузки & [null] \\
+    \hline
+    IsDeleted & bool & Признак удаления & [true] - если не найден в списке переданных адресов, [false] - иначе\\
+    \hline
+\caption{Принцип заполнение справочника MES по входным параметрам функции}
+\label{table:ERP2MES_Customer.Address}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+  "Code": "456465",
+  "Name": "ООО 'Рога и копыта'",
+  "ExternalCode": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+  "FullName": "Общество с огранич 'Рога и копыта'",
+  "Inn": 123456789012,
+  "Kpp": 123456789,
+  "Okpo": 1234567890,
+  "AddressActual": "Адрес1",
+  "AddressLegal": "Адрес2",
+  "AddressMailing": "Адрес3",
+  "Comment": "VIP-клиент",
+  "CustType": "1",
+  "IsDeleted": false,
+  "AddressesDelivery": [
+       {
+       "ExternalCode": "9b86e749-ce71-11eb-b2db-005056ae9ae5",
+       "CountryCode": "643",
+       "CountryName": "Россия",
+       "Address": "Адрес доставки 1",
+       "CustNameInAddress": "Краснодарский филиал 'Рога и копыта'",
+       "Person": "Иванов",
+       "Schedule": "с 10-17 перерыв с 14-15",
+       "Comment"": "комментарий"
+       }
+  ]
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 0,
+ "ErrorMsg":""
+}
+\end{verbatim}

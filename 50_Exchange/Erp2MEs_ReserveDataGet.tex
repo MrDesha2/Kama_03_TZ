@@ -1,0 +1,127 @@
+\subsubsection{Получение данных для резервирования на ЗК (ERP => MES)}
+\label{exchange: Erp2MEs_ReserveDataGet}
+
+На стороне MES необходимо создать WEB-сервис по получению из системы 1C: ERP
+%\begin{itemize}
+%    \item данных для резервирования на строку заказа клиента (список ГП, находящихся в свободном запасе на складах и имеющие тот же артикул).
+%    \item данных о имеющемся резерве по строке заказа клиента (список ГП, находящихся на складах в резерве под этот ЗК).
+%\end{itemize}
+
+\textbf{Имя функции сервиса:} OrderReserveDataGet
+
+\textbf{Описание}:
+
+По запросу пользователя, 1С:ERP должна вызвать функцию OrderReserveDataGet web-сервиса для получения данных для резервирования.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+%OrderItemGUID* & строка & Ид. строки заказа клиента в ERP \\
+    ProductClass & int & Класс продукции (1-рулон, 2- листы)\\ \hline
+    Grade & строка & Марка ('GC1PB')\\ \hline
+    Grammage & numeric(4, 1) & Граммаж \\    \hline 
+    ProductCategory & int & Категории продукции: 1-сортовая, 2-отбор \\ \hline 
+    Width & int & Ширина(мм) \\ \hline
+    Diameter & int & Диаметр(мм) \\ \hline
+    Core & строка & Гильза (076/152/305)\\ \hline
+    Length & int & Длина(мм) \\ \hline
+    PalletType & int & Тип паллеты (1-стандарт, 2-флаги,3-пачки)\\ \hline
+\hline
+%RequestType* & int & Тип запроса (1-получить свободный запас под ЗК, 2-получить текущие данные резерва по ЗК) %\\   \hline
+   
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки \\
+\hline
+Data & \multicolumn{2}{|l|} {массив структур ReserveData } \\
+\hline
+    \multicolumn{3}{|c|}{структура ReserveData} \\
+    \hline
+    Id & long & Ид. продукции \\ \hline
+    DocNum & строка & Номер рулона/паллеты \\ \hline
+    DocDate & дата/время & Дата выпуска \\ \hline
+    Nomenclature & строка & Артикул \\ \hline
+
+    WeightNet & numeric(10, 3) & Вес нетто (кг) \\ \hline
+    %WeightGross & numeric(10, 3) & Вес брутто (кг) \\ \hline
+
+    % RollStatus & int4 & Статус рулона \\ \hline
+    QualityStatus & int & Статус качества (0-плохой, 1- хороший, -1 - нет) \\ \hline
+    DefectReason & строка & Причина отбраковки \\ \hline
+    Diviation & строка & Причина отклонения \\ \hline
+    %SaleGoodsType & int & Направление (1-ГП/2-ПФ) \\ \hline
+    RollPack & строка & Номер комплекта (если рулоны скомплектованы) \\ \hline
+    % OrderMan & строка & Номер заказа на производство \\ \hline
+    %WorkCenterCurr & строка & РЦ (текущий) \\ \hline
+    OrderItem & строка & Номер строки заказа клиента (GUID) \\ \hline
+    %Customer & строка & Клиент (наименование) \\ \hline
+    % & & \\ \hline
+    Warehouse & строка & Склад \\ \hline
+    WarehouseItem & строка & Ячейка склада \\ \hline
+    IsHold & bool & Признак "Отгрузка приостановлена" \\ \hline
+    ShipType & int2 & Тип отгрузки (1-позаказная, 2-артикульная) \\ \hline
+    
+\caption{Параметры функции OrderReserveDataGet (* - обязательные параметры)}
+\label{table:Erp2MEs_ReserveDataGet}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск записи в справочнике и получает код артикула
+    \item Формирует список единиц ГП (рулонов/паллет), находящихся на складе ГП, имеющих такой же артикул 
+\end{itemize}
+    
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+     "ProductClass ": "1",
+     "Grade": "EC+",
+     "Grammage": 80.0,
+     "ProductCategory": 2,
+     "Width": 1250,
+     "Diameter": 1050,
+     "Core": "152",
+     "Length": 0,
+     "PalletType": 0
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 200,
+ "ErrorMsg": "",
+ "Data": [
+    {
+      "Id": 102394829384,
+      "DocNum": "699G566842",
+      "DocDate": "2026-08-07T14:15:00Z",
+      "Nomenclature": "R-2100-1500-152-7",
+      "WeightNet": 845.350,
+      "QualityStatus": 1,
+      "DefectReason": "",
+      "Diviation": "Малый диаметр",
+      "RollPack": "PACK-9921",
+      "OrderItem": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+      "Warehouse": "СГП №7",
+      "WarehouseItem": "Я_1078",
+      "IsHold": false,
+      "ShipType": 1
+    }
+  ]
+}
+\end{verbatim}

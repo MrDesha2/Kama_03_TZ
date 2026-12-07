@@ -1,0 +1,65 @@
+\subsubsection{Резервирование продукции на заказ клиента (ERP => MES)}
+\label{exchange: Erp2MEs_ReserveDataSend}
+
+На стороне MES необходимо создать WEB-сервис по резервированию/снятию с резерва готовой продукции на заказ клиента из системы 1C: ERP
+
+\textbf{Имя функции сервиса:} OrderReserveDataSend
+
+\textbf{Описание}:
+
+По запросу пользователя, 1С:ERP должна вызвать функцию OrderReserveDataSend web-сервиса для резервирования продукции на строку заказа клиента.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\ \hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\ \hline
+OrderItemGUID & строка & Ид. строки заказа клиента в ERP (GUID) \\  \hline
+ShipType & целое & Тип отгрузки (0-без изменений, 1-По заказу, 2-По артикулу) \\  \hline
+ Data & \multicolumn{2}{|l|} {массив структур ReserveData } \\ \hline
+    \multicolumn{3}{|c|}{структура ReserveData} \\  \hline
+    Id & long & Ид. продукции в MES \\ \hline  
+    
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\ \hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\ \hline
+ErrorMsg & строка & Описание ошибки \\ \hline
+\caption{Параметры функции OrderReserveDataSend (* - обязательные параметры)}
+\label{table:Erp2MEs_ReserveDataSend}
+\end{longtable}  
+\normalsize
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Проверяет заполненность параметра InpData.OrderItemGUID:
+        \begin{itemize}
+        \item если GUID заказа клиента не заполнен, то происходит \textbf{разрезервирование} продукции)
+        \item если GUID заказа клиента заполнен, то происходит \textbf{резервирование} продукции на заказ. Система производит в MES поиск строки заказа клиента с ExternalCode = InpData.OrderItemGUID (если строка не найдена - ошибка)
+        \end{itemize}
+    \item Производит поиск всех единиц ГП по их InpData.Data[].ID (если не найдена - ошибка)
+    \item Производит проверку: артикул ГП = артикулу строки ЗК, статус ГП = ''СКЛАД'', ....
+    \item Формирует один или несколько документов <<Смена заказа клиента>> со свободного запаса или с другого заказа на указанный во входных параметрах заказ клиента (см.п.\ref{doc:04_Смена_заказа_клиента})
+\end{itemize}
+    
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+  "OrderItemGUID": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+  "ShipType": 1, 
+  "Data": [ {"Id": "1"}, {"Id": "2"}, {"Id": "3"}]
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 0,
+ "ErrorMsg": ""
+}
+\end{verbatim}

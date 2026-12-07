@@ -1,0 +1,120 @@
+\ifx \notincludehead\undefined
+    \newcommand*{\No}{\textnumero}
+
+    \documentclass[russian, utf8, 12pt, pointsubsection,floatsubsection]{article}
+    % \documentclass[russian, utf8, 12pt, pointsubsection,floatsubsection]{eskdtext}
+
+	\ifx\pdfoutput\undefined  
+		\def\pdfoutput{0}
+	\fi
+
+	\ifnum\pdfoutput=0 
+		\sloppy
+		%	\usepackage[dvips]{graphicx}       % загрузка графики под dvi  
+		\textheight=250mm                  % для DVI высота печатного текста
+		\textwidth=165mm                   % ширина печатного текста
+	\else
+		%	\usepackage[pdftex]{graphicx}      % загрузка графики под pdf
+		\usepackage{cmap}                  % чтоб работал поиск по PDF 
+		% гиперссылки в PDF
+		\usepackage[unicode, pdftex, colorlinks, linkcolor=blue]{hyperref} 
+		\pdfcompresslevel=9                % сжимаем PDF 
+		%	\textheight=240mm                  % для PDF высота печатного текста
+		%	\textwidth=165mm                   % ширина печатного текста
+	\fi 
+	\usepackage[T2A]{fontenc}    
+    \usepackage[russian]{babel}
+	  % \usepackage{eskdchngsheet}
+
+	%\usepackage[cp1251]{inputenc}
+	\usepackage{amstext}
+	\usepackage{amsmath}
+	\usepackage{listings}
+	\usepackage{rotating}
+	\usepackage{pmasc2}
+    % пакет placeins позволяет вставлять плавающие объекты (рисунки) в том месте, 
+    % где это необходимо. Для вывода рисунка после него встаить команду \FloatBarrier
+	\usepackage{placeins}    
+    
+	\usepackage{array}
+	\usepackage{longtable}   % подключение длинных таблиц
+	\usepackage{indentfirst} % идентификация первых абзацев после секционирования
+	\usepackage{fancyhdr}    % расширенный формат страниц
+	\usepackage{ulem}        % подчеркивания текста \uline\uuline\uwave\sout \xout
+	%\voffset=-25mm   % -25         % сдвиг страницы вверх
+	%\hoffset=-15mm   % -10         % сдвиг страницы влево
+	\usepackage{floatflt} % для рисунков
+	\usepackage{wrapfig}  % для рисунков
+    \usepackage{todonotes} % тудушки
+	\usepackage{xspace}    % убрать лишние пробелы
+	\usepackage{comment}   % комментировать блоками
+    %\usepackage[usenames]{color}
+    %\usepackage{colortbl}
+    \usepackage{float}
+	\sloppy                             % подавление дополнительных переносов
+	\righthyphenmin=2                   % можно переносить
+	
+	% \ESKDclassCode{ТП}
+	% \ESKDtitle{Программная система планирования производства ПС ПП «Opti-Paper»}
+
+	\usepackage{lscape}
+% ------------------------------------------------------------------------------------
+\usepackage{caption}
+% 1. Настройка формата подписи по ГОСТ (Рисунок 1.1 — Название)
+% \declarecaptionlabelseparator{emdash}{\,--\,} % Разделитель — тире
+\captionsetup[figure]{
+    name=Рисунок,                             % Полное слово вместо "Рис."
+    % labelsep=emdash,                          % Разделитель тире с пробелами
+    justification=centering,                  % По центру
+    singlelinecheck=false                     % Выравнивание работает и для коротких строк
+}
+
+% 2. Нумерация рисунков по разделам (как в ЕСКД)
+\usepackage{chngcntr}
+\counterwithin{figure}{subsection}               % Привязка к разделу (например: 1.1, 1.2)
+
+\captionsetup[table]{
+    name=Таблица,
+    % labelsep=emdash,
+    justification=raggedright,                % По левому краю для таблиц
+    singlelinecheck=false
+}
+% Выберите один из вариантов привязки:
+% \counterwithin{table}{section}                % Нумерация таблиц X.X
+ \counterwithin{table}{subsection}           % Нумерация таблиц X.X.X
+
+    \author{}
+    \usepackage[margin=1.5cm]{geometry} % задаст по 1.5 см со всех сторон
+    \title{Программная система планирования производства ПС ПП «Opti-Paper» \\ Технический рабочий проект \\ Пояснительная записка} 
+% ------------------------------------------------------------------------------------
+
+	% для Первой спецификации
+	% \ESKDdocName{Технический рабочий проект \\ Пояснительная записка}
+	% \ESKDsignature{\ESKDNUM}
+	% \ESKDcolumnII{\ESKDNUM}
+	% \ESKDcolumnI{Программная документация. ТЗ. Ред.1}
+
+	% \ESKDgroup{ООО <<Опти-Софт>>}
+	% \ESKDauthor{Косицын Д.П.}
+	% \ESKDtitleAgreedBy{Директор ООО <<Опти-Софт>>}{Шабаев А.И.}
+	% \ESKDtitleDesignedBy{Зам. директора <<Опти-Софт>>}{Косицын Д.П.}
+ %    \ESKDtitleDesignedBy{Консультант}{Захватов П.А.}	
+ %    \ESKDtitleDesignedBy{Начальник отдела разработки}{Семанов С.А.}
+
+
+	% \ESKDtitleApprovedBy{Генеральный директор \FIRMA}{\DIRECTOR}
+	% %\ESKDtitleApprovedBy{\rule{72pt}{1pt}}{\rule{72pt}{1pt}}
+	% % \ESKDtitleAgreedBy{Директор по производству}{Малышев Д.А.}
+	% % \ESKDtitleAgreedBy{Коммерческий директор}{Каншин А.В.}
+	% % \ESKDtitleAgreedBy{Финансовый директор}{Ерофеева М.А.}
+	% % \ESKDtitleAgreedBy{Начальник отдела автоматизации}{Тюкин И.В.}
+
+	% %\ESKDtitleAgreedBy{\rule{72pt}{1pt}}{\rule{72pt}{1pt}}
+
+	% \ESKDdate{2026/06/15}
+    \frenchspacing
+    %	\newcommand*{\No}{\textnumero}
+	% для нумерации в длинных enumerate: a, b,...y, z, aa,ab,..
+	%\usepackage{alphalph}  
+	%\renewcommand{\theenumi}{\alphalph{\value{enumi}}}
+\fi

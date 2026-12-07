@@ -2,7 +2,7 @@
     \newcommand*{\No}{\textnumero}
  
     \documentclass[russian, utf8, 12pt, pointsubsection,floatsubsection]{eskdtext}
-    \usepackage[russian]{babel}
+
 
 	\ifx\pdfoutput\undefined  
 		\def\pdfoutput{0}
@@ -22,9 +22,10 @@
 		%	\textheight=240mm                  % для PDF высота печатного текста
 		%	\textwidth=165mm                   % ширина печатного текста
 	\fi 
-
+    \usepackage[T2A]{fontenc}
+    \usepackage[russian]{babel}
 	\usepackage{eskdchngsheet}
-	\usepackage[T2A]{fontenc}
+	
 	%\usepackage[cp1251]{inputenc}
 	\usepackage{amstext}
 	\usepackage{amsmath}

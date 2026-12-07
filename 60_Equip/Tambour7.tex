@@ -1,0 +1,51 @@
+%=====================================================================
+\subsubsection{Получение данных о регистрации нового тамбура на БДМ7}
+\label{exchange:Tambour7}
+Характеристики последнего вышедшего тамбура с БДМ7 хранятся в тэгах OPC/DA
+сервера предприятия (DaVinci OPC БДМ07, ProgID: \texttt{Hmx.RaeServer\_O},
+Hostname: \texttt{001DVS01}).
+
+\footnotesize
+  \begin{longtable}{|p{34mm}|p{46mm}|p{70mm}|}
+  \hline
+  \textbf{Описание} & \textbf{Тег в PHD} & \textbf{Тег АСУТП}\\ \hline
+  \endhead
+Сигнал о смене тамбура & \texttt{PM7\_JUMBO\_TURNUP} & \texttt{./vio/rltup/data source/value}\\ \hline
+Марка тамбура & \texttt{PM7\_JUMBO\_GRADE\_SPEC} & \texttt{./Application packages /Mis /Home /Winder 1 /Code name /Data /String result last}\\ \hline
+Номер тамбура & \texttt{PM7\_JUMBO\_NUMBER} & \texttt{./Application packages /Mis /Home /Winder 1 /Last roll id}\\ \hline
+Ширина тамбура & \texttt{PM7\_JUMBO\_WIDTH} & \texttt{./Application packages /Mis /Home/Winder 1 /Sheet width /Data /Float result last}\\ \hline
+Вес тамбура & \texttt{PM7\_JUMBO\_WEIGHT} & \texttt{./Application packages /Mis /Home/Winder 1 /Roll weight /Data /Float result last}\\ \hline
+Длина намотки тамбура & \texttt{PM7\_JUMBO\_LENGTH\_ACTUAL} & \texttt{./Application packages /Mis /Home /Winder 1 /Roll length /Data /Float result last}\\ \hline
+Средняя скорость намотки тамбура & \texttt{PM7\_JUMBO\_REEL\_SPDAVG} & \texttt{./Application packages /Mis /Home /Winder 1 /Reel\_speed /Data /Float result last}\\ \hline
+Базовый вес (граммаж), средний для тамбура & \texttt{PM7\_JUMBO\_BW\_REELAVG} & \texttt{./Application packages /Mis /Home /Winder 1 /Bw21 average /Data /Float result last}\\ \hline
+ \end{longtable}
+\normalsize
+
+После выхода нового тамбура с наката БДМ, тег \texttt{PM7\_JUMBO\_TURNUP} меняет
+свое значение с~0 на~1 и остается таким порядка одной минуты. В остальных,
+указанных выше, тэгах отражается информация о характеристиках нового тамбура.
+Через некоторое время тэг \texttt{PM7\_JUMBO\_TURNUP} меняет свое значение с~1
+на~0 и в остальных тэгах отражается информация о характеристиках текущего
+наматываемого тамбура.
+
+\textit{Примечание:} на данный момент при обмене с OPC сервером присутствует
+ложное срабатывание тэга смены тамбура и в системе OptiVision для одного тамбура
+могут появляться несколько записей.
+
+На стороне MES должен быть разработан сервис, который подключается к OPC/DA
+серверу предприятия и с заданной периодичностью считывает значения тегов. В этом
+обмене сервер OPC/DA является сервером, а сервис MES "--- клиентом. При получении
+сигнала смены тамбура (тег \texttt{PM7\_JUMBO\_TURNUP} изменил значение с~0 на~1),
+сервис:
+\begin{itemize}
+  \item считывает остальные характеристики тамбура;
+  \item производит поиск записей в таблице по номеру тамбура за последние сутки
+        (для исключения дублирования записей);
+  \item создает (или обновляет в найденной записи) характеристики тамбура,
+        заполняя при этом время регистрации и идентификатор рабочего центра = БДМ7.
+\end{itemize}
+
+В дальнейшем, при регистрации нового тамбура (на форме редактирования),
+пользователь должен иметь возможность заполнить значения соответствующих полей
+формы вручную или автоматически, выбрав из списка нужную запись с характеристиками
+тамбура.

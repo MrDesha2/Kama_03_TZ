@@ -1,0 +1,65 @@
+\subsubsection{Выгрузка данных <<Заказ на производство (плановая дата готовности)>> (ERP => MES)}
+\label{exchange: ERP2MES_GetOrderDateCompletion}
+
+В соответствии с периодом регламентного задания (или по запросу пользователя) система 1С:ERP должна вызвать функцию GetOrderDateCompletition web-сервиса для получения плановой даты 
+выполнения заказов на производство из MES системы.
+
+\textbf{Имя функции сервиса:} GetOrderDateCompletion
+
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{40mm}|p{25mm}|p{85mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\ \hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\ \hline
+\multicolumn{3}{|c|}{-} \\ \hline
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки \\
+\hline
+Data & \multicolumn{2}{|l|} {массив структур } \\ \hline
+    \quad OrderManGUID & строка & GUID заказа на производство из ERP\\ \hline
+    \quad DatePlanCompletion & дата/время & Плановая дата выполнения заказа (только по заказам на выпуск ГП) \\ \hline
+    % \quad QuantityProd & decimal & Объем выработки по заказу в тоннах (только по заказам на выпуск ГП)\\ \hline
+\caption{Параметры функции GetOrderDateCompletion (* - обязательные параметры)}
+\label{table:ERP2MES_GetOrderDateCompletion}
+\end{longtable}  
+\normalsize
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Производит поиск в MES всех активных (не закрытых) заказов на производство \textbf{готовой продукции}
+    \item Для каждого заказа получает плановую дату выполнения (дату окончания последнего задания/раскроя на ПРС или ЛС).
+    \item Возвращает массив полученных данных в ответе на запрос ERP
+\end{itemize}
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ { }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+  "Status": 0,
+  "ErrorMsg": "",
+  "Data": [
+    {
+      "OrderManGUID": "123e4567-e89b-12d3-a456-426614174000",
+      "DatePlanCompletion": "2026-10-14T15:30:00Z"
+    },
+    {
+      "OrderManGUID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+      "DatePlanCompletion": "2026-10-15T08:00:00+03:00"
+    }
+  ]
+}
+\end{verbatim}

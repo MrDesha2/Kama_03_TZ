@@ -1,0 +1,106 @@
+\subsubsection{Выгрузка данных документа <<Приемка на склад из производства>> (ERP => MES)}
+\label{exchange: Erp2MEs_DocWarehReceive}
+
+На стороне MES необходимо создать WEB-сервис по загрузке в систему 1C: ERP данных по поступлению готовой продукции на склад за период.
+
+
+\textbf{Имя функции сервиса:} WarehReceiveGet
+
+\textbf{Описание}:
+
+По запросу пользователя, 1С:ERP должна вызвать функцию WarehReceiveGet web-сервиса для получения данных по поступлению готовой продукции на склад.
+
+MES система получает список рулонов/паллет \textbf{готовой продукции}, которая поступила на склад из производства за указанный период.
+
+Параметры функции:
+
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+    DateStart & дата/время & Дата/время начала периода\\ \hline
+    DateFinish & дата/время & Дата/время окончания периода\\ \hline
+    % Direction & int & Направление (1-ГП, 2-ПФ)\\ \hline    
+    ProductKind & int & Вид продукции (1-Рулоны (картон), 2-Рулоны (бумага), 3-Паллеты)\\ \hline    
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\ \hline
+ErrorMsg & строка & Описание ошибки  \\ \hline
+Data & массив структур & \\ \hline
+    \quad SeriaNum & строка & номер рулона / паллеты  \\ \hline
+    \quad ProductClass & int & Класс продукции (1-рулон, 2- листы)\\ \hline
+    \quad Grade & строка & Марка ('GC1PB')\\ \hline
+    \quad Grammage & numeric(4, 1) & Граммаж \\    \hline 
+    \quad ProductCategory & int & Категории продукции: 1-сортовая, 2-отбор \\ \hline 
+    \quad Width & int & Ширина(мм) \\ \hline
+    \quad Diameter & int & Диаметр(мм) \\ \hline
+    \quad Core & строка & Гильза (076/152/305)\\ \hline
+    \quad Length & int & Длина(мм) \\ \hline
+    \quad PalletType & int & Тип паллеты (1-стандарт, 2-флаги,3-пачки)\\ \hline
+    \quad SheetInStackQuantity & int & Количество листов в стопке (плановое, из справочника пкз.марок)\\ \hline
+    \quad Direction & int & Направление ( 1 - готовая продукция, 2- полуфабрикат)\\ \hline
+    \quad OrderManGUID &  строка(36) & GUID заказа на производство в ERP\\ \hline
+    \quad OrderGUID & строка(36) & GUID заказа клиента в ERP\\ \hline
+    \quad OrderItemGUID & строка(36) & GUID строки заказа клиента в ERP\\ \hline
+    \quad IsRecovered & bool & Признак повторной приемки (true-рулон был восстановлен и принят на склад повторно, false - первичное поступление из цеха на склад)\\ \hline
+    \quad WeightNet & int & Вес нетто (кг)\\ \hline
+    \quad WeightGross & int & Вес брутто (кг)\\ \hline      
+\caption{Параметры функции WarehReceiveGet (* - обязательные параметры)}
+\label{table:Erp2MEs_DocWarehReceive}
+\end{longtable}  
+\normalsize
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+  {
+    "DateStart": "2026-09-02T00:00:00Z",
+    "DateFinish": "2026-09-02T23:59:59Z",
+    "ProductKind": 1
+  }
+ \end{verbatim}  
+
+Выходные данные:
+\begin{verbatim}
+{
+    "Status": 0,
+    "ErrorMsg": "",
+    "Data": [
+    {
+      "SeriaNum": "A123456789",
+      "ProductClass": 1,
+      "Grade": "GC1PB",
+      "Grammage": 250.0,
+      "ProductCategory": 1,
+      "Width": 1050,
+      "Diameter": 1200,
+      "Core": "152",
+      "Length": 1500,
+      "PalletType": 1,
+      "IsRecovered": false,
+      "WeightNet": 2568,
+      "WeightGross": 2570
+      "SheetInStackQuantity": 4500,
+      "Direction": 1,
+      "OrderManGUID: "af4ae326-01ab-11f1-b2ee-005056ae0c8",
+      "OrderGUID: "af4ae326-01ab-11f1-b2ee-005056ae0g8",
+      "OrderItemGUID: "af4ae326-01ab-11f1-b2ee-005056ae0d8"
+    }
+    ]
+  }
+\end{verbatim}
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+    Производит поиск записей журнале истории изменения рулонов/паллет с типом операции "Приемка на склад из производства" и датой регистрации операции в заданном периоде. 
+    Список фильтруется по заданному в параметрах виду продукции (1-Рулоны (картон), 2-Рулоны (бумага), 3-Паллеты).
+    Заполняет структуру выходных данных и отправляет в ERP.
+
+

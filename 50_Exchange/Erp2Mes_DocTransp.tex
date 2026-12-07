@@ -1,0 +1,326 @@
+\subsubsection{Выгрузка данных документа <<Заявка на отгрузку>> (ERP => MES)}
+\label{exchange: ERP2MES_Transp}
+
+На стороне MES необходимо создать WEB-сервис по загрузке из системы 1C: ERP данных документа <<Заявка на отгрузку>>.
+
+\textbf{Имя функции сервиса:} SendTransp
+
+\textbf{Описание}:
+
+После проведения пользователем заявки на отгрузку, в 1С:ERP формируется запись в таблице очереди обмена о необходимости ее синхронизации.
+
+В соответствии с периодом регламентного задания система 1С:ERP должна вызвать функцию SendTransp web-сервиса для создания/изменения/удаления документа <<Заявка на отгрузку>> в MES системе.
+
+Параметры функции:
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{90mm}|}
+\hline
+\textbf{Название параметра} & \textbf{Тип значения} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Входные параметры InpData (JSON строка)}} \\
+\hline
+GUID* & строка & Ид. документа <<Заявка на отгрузку>> в ERP \\
+\hline
+DocNum* & строка & Номер документа в ERP \\
+\hline
+DocDate* & дата/время & Дата документа в ERP \\
+\hline
+IsDeleted* & bool & Признак отмены (удаления) заявки в ERP \\
+\hline
+WarehFromGUID* & строка & Ид. склада-отправителя в ERP  \\
+\hline
+ProdShipType* & int & Тип отгрузки: 1- отгрузка клиенту, 2- перемещение между складами, 3-самовывоз.  \\
+\hline
+CustomerGUID & строка & Ид. покупателя (контрагента) в ERP. Обязателен при ProdShipType = 1 \\
+\hline
+ConsigneeGUID & строка & Ид. грузополучателя (контрагента) в ERP. Обязателен при ProdShipType = 1 \\
+\hline
+WarehToGUID & строка & Ид. склада-получателя в ERP. Обязателен при ProdShipType = 2. \red{Если по WarehToGUID в справочнике складов найдены 2 записи (Краснокамск - СГП7, СГП9), то система должна заполнить СГП9} \\
+\hline
+DatePlanLoad* & дата & Плановая дата отгрузки \\
+\hline
+DatePlanUnload & дата & Плановая дата выгрузки \\
+\hline
+TranspType* & int & Тип транспорта: 1- авто, 2- ЖД, 3-Контейнер(авто), 4-Контейнер (жд). \\
+\hline
+WayBill & строка & Номер накладной, например ETRN \\
+\hline
+LoadingTermsName & строка & Тип размещения, условия погрузки (накатом, на торец...). Производится поиск по наименованию в справочнике SprLoadingTerms: если запись найдена => ее ид. записывается в заявку, если запись НЕ найдена => добавляется в справочник и записывается в заявку.\\
+\hline
+TranspName & строка & Номер ТС (для ЖД- номер вагона) \\
+\hline
+TrailerName & строка & Номер прицепа (только авто) \\
+\hline
+TranspBrandName & строка & Название марки транспорта в ERP.\\
+\hline
+Capacity & число & Грузоподъёмность транспорта, т \\
+\hline
+DeliveryName & строка & Перевозчик / транспортная компания \\
+\hline
+DeliveryContract & строка & Договор на перевозку \\
+\hline
+DeliveryTrust & строка & Доверенность на перевозку \\
+\hline
+DeliveryDriver & строка & Водитель (ФИО), только авто \\
+\hline
+DeliveryDriverPass & строка & Водитель (паспорт), только авто \\
+\hline
+DeliveryDriverLicense & строка & Водитель (водительское удостоверение), только авто \\
+\hline
+RwStationName & строка & Станция выгрузки (только ЖД) \\
+\hline
+City & строка & Город выгрузки \\
+\hline
+AddressLoad & строка & Адрес погрузки. Если не передан - заполняется в MES из адреса склада отгрузки \\
+\hline
+AddressUnloadGUID & строка & Ид. адреса доставки/выгрузки. Поиск в справочнике SprCustomer\-AddressDelivery по ExternalCode = AddressUnloadGUID и заполнение полей AddressUnload, CustNameInAddress  \\
+\hline
+DeliveryCost & число & Стоимость перевозки, руб. \\
+\hline
+Comment & строка & Комментарий по погрузке\\ \hline
+
+IncotermsName &	строка(100) & Инкотермс. Производится поиск по наименованию в справочнике SprIncoterms: если запись найдена => ее ид. записывается в заявку, если запись НЕ найдена => добавляется в справочник и записывается в заявку. \\ \hline
+
+Manager & строка(100) & Ответственный по заявке\\ \hline
+WarehToPerson  & строка(100) & Контактное лицо склада-приемки\\ \hline
+WarehToSchedule  & строка(100) & Режим работы склада-приемки\\ \hline
+WarehToComment  & строка(100) & Комментарий по складу-приемки\\ \hline
+
+Orders* & массив & Строки заказов заявки (не пустой, если IsDeleted = false) \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Элемент массива Orders}} \\
+\hline
+OrderItemGUID* & строка & Ид. строки заказа клиента в ERP \\
+\hline
+Quantity* & число & Объём к отгрузке, кг (больше 0) \\
+\hline
+Comment & строка & Комментарий к строке \\ \hline
+
+
+\multicolumn{3}{|c|}{\textbf{Выходные параметры OutData(JSON строка)}} \\
+\hline
+Status* & int & 0 - нет ошибок, иначе - ошибка обработки данных \\
+\hline
+ErrorMsg & строка & Описание ошибки  \\
+\hline
+\caption{Параметры функции SendTransp (* - обязательные параметры)}
+\label{table:ERP2MES_Transp}
+\end{longtable}
+\normalsize
+
+\textbf{Пример строки входных и выходных параметров в формате json}
+
+Входные данные:
+\begin{verbatim}
+ {
+  "GUID": "5c1d2e70-b4a1-11f1-b2ee-005056ae0c8f",
+  "DocNum": "ЗО-0004127",
+  "DocDate": "2026-08-07T14:15:00Z",
+  "IsDeleted": false,
+  "WarehFromGUID": "1f0a6c12-3b4d-11ec-b2db-005056ae9ae5",
+  "ProdShipType": 1,
+  "CustomerGUID": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+  "ConsigneeGUID": "af4ae326-01ab-11f1-b2ee-005056ae0c8f",
+  "WarehToGUID": "",
+  "DatePlanLoad": "2026-08-07T14:15:00Z",
+  "DatePlanUnload": "2026-08-07T14:15:00Z",
+  "TranspType": 1,
+  "WayBill" : "26-000564",
+  "LoadingTermsName": "на торец",
+  "TranspName": "У 667 ХЕ 43",
+  "TrailerName": "ХА 1198 43",
+  "TranspBrandName": "MAN",
+  "Capacity": 20.0,
+  "DeliveryName": "ООО «ТрансЛайн»",
+  "DeliveryContract": "№ 112/26 от 15.01.2026",
+  "DeliveryTrust": "",
+  "DeliveryDriver": "Малышев Д.В.",
+  "DeliveryDriverPass": "",
+  "DeliveryDriverLicense": "",
+  "RwStationName": "",
+  "City": "Киров",
+  "AddressLoad": "",
+  "AddressUnloadGUID": "7d2c11a0-5e6f-11ed-b2db-005056ae9ae5",
+  "DeliveryCost": 48500.00,
+  "Comment": "Погрузка с 8:00, въезд через КПП-2",
+  "IncotermsName": "DAP Рязань",
+  "Manager": "",
+  "WarehToPerson": "",
+  "WarehToSchedule": "",
+  "WarehToComment": "",
+  "Orders": [
+   {
+    "OrderItemGUID": "c3e8a1f4-a9b0-11f1-b2ee-005056ae0c8f",
+    "Quantity": 20000,
+    "Comment": ""
+   },
+   {
+    "OrderItemGUID": "c3e8a1f5-a9b0-11f1-b2ee-005056ae0c8f",
+    "Quantity": 20000,
+    "Comment": ""
+   }
+  ]
+ }
+ \end{verbatim}
+ 
+Выходные данные:
+\begin{verbatim}
+{
+ "Status": 301,
+ "ErrorMsg": "Контрагент не найден"
+}
+\end{verbatim}
+
+
+\textbf{Алгоритм обработки данных:}
+
+Система при вызове функции из ERP:
+\begin{itemize}
+    \item Проверяет обязательные параметры и их согласованность: для ProdShipType = 1 заполнены CustomerGUID и ConsigneeGUID, для ProdShipType = 2~--- WarehToGUID; строки Orders не повторяются по OrderItemGUID; Quantity больше 0.
+    \item Производит поиск записи в документе <<Заявка на отгрузку>> c ExternalCode = InpData.GUID.
+    \item Если IsDeleted = true (УДАЛЕНИЕ):
+    \begin{itemize}
+        \item запись не найдена~--- возвращает Status = 0;
+        \item по заявке нет расходных ордеров~--- удаляет заявку вместе со строками заказов;
+        \item по заявке есть расходные ордера~--- отказ (Status = 303).
+    \end{itemize}
+    \item Если запись НЕ найдена (СОЗДАНИЕ), то создает заявку в статусе <<Согласована>> и строки заказов на основании значений входных параметров (см. таблицы \ref{table:ERP2MES_Transp_fill} и \ref{table:ERP2MES_TranspOrder_fill}).
+    \item Если запись найдена (ИЗМЕНЕНИЕ):
+    \begin{itemize}
+        \item заявка в статусе <<Согласована>>~--- обновляет значения соответствующих полей (см. таблицу \ref{table:ERP2MES_Transp_fill}) и синхронизирует строки заказов: добавляет новые, обновляет существующие (по OrderItemGUID), удаляет отсутствующие во входных данных;
+        \item заявка в другом статусе~--- изменение отклоняется (Status = 302).
+    \end{itemize}
+    \item Для ТС с типом <<ЖД>> поля марки транспорта, номера прицепа и данных водителя очищаются; для типа <<авто>> очищается станция выгрузки.
+    \item Для отгрузки клиенту склад-получатель очищается; для перемещения между складами очищаются покупатель и грузополучатель.
+    \item Все изменения выполняются в одной транзакции; при любой ошибке документ не изменяется.
+\end{itemize}
+ 
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{50mm}|p{45mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Заявка на отгрузку (DocTransp)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение по InpData} \\    \hline
+    BaseNum & int64 & Номер (базовый) & [очередной номер MES в году] \\     \hline
+    DocNum & строка(30) & Номер (полный) & DocNum \\ \hline
+    DocDate & дата/время & Дата документа & DocDate \\     \hline
+    DocStatus & int & Статус документа & [Согласована] при создании; при изменении не меняется \\  \hline
+    IdOrganization & int64 & Организация-отправитель & Поиск в справочнике рабочих центров с типом=СКЛАД по WarehFromGUID + определение организации, к которой привязан РЦ\\   \hline
+    ProdShipType & int & Тип отгрузки & заполнить 1-отгрузка клиенту: если InpData.ProdShipType = 1-отгрузка клиенту или 3-самовывоз. \newline заполнить 2-отгрузка клиенту: если InpData.ProdShipType = 2-перемещение \\ \hline
+    IdCustomer & int64 & Заказчик (покупатель) & Поиск в справочнике контрагентов по CustomerGUID \\
+    \hline
+    IdConsignee & int64 & Грузополучатель & Поиск в справочнике контрагентов по ConsigneeGUID \\
+    \hline
+    IdWorkCenter & int64 & Склад-получатель & Поиск в справочнике РЦ (тип <<Склад>>) по WarehToGUID. Если складов найдено 2 (Краснокамск), определять по продукции первого заказа заявки: картон и паллеты - СГП9, бумага - СГП7 \\
+    \hline
+    DatePlanLoad & дата/время & Плановая дата отгрузки & DatePlanLoad \\
+    \hline
+    DatePlanUnload & дата/время & Плановая дата выгрузки & DatePlanUnload \\
+    \hline
+    TranspType & int & Тип транспорта ЖД/АВ & заполнить = 1-авто: если InpData.TranspType = 1- авто или 3-Контейнер(авто) \newline заполнить = 2-ЖД: если InpData.TranspType = 2-ЖД или 4-Контейнер (жд).\\
+    \hline
+    IsContainer & bool & true: если InpData.TranspType = 3 или 4, иначе false\\ 
+    \hline
+    IdLoadingTerms & int64 & Тип размещения & Поиск в справочнике <<Условия погрузки>> по LoadingTermsName (создание - если запись не найдена) \\
+    \hline
+    TranspName & строка(100) & Номер ТС & TranspName \\
+    \hline
+    TrailerName & строка(100) & Номер прицепа & TrailerName \\
+    \hline
+    TranspBrand & строка & Марка транспорта & TranspBrandName \\
+    \hline
+    Capacity & число(6,3) & Грузоподъёмность, т & Capacity \\
+    \hline
+    DateArrival & дата/время & Дата прибытия ТС & - \\
+    \hline
+    DateClose & дата/время & Дата отправки & - \\
+    \hline
+    WayBill & строка(50) & Номер ТН (ЭТрН) & WayBill \\
+    \hline
+    DeliveryName & строка(300) & Перевозчик / ТК & DeliveryName \\
+    \hline
+    DeliveryContract & строка(100) & Договор на перевозку & DeliveryContract \\
+    \hline
+    DeliveryDriver & строка(100) & Водитель (ФИО) & DeliveryDriver \\
+    \hline
+    DeliveryDriverPass & строка(100) & Водитель (паспорт) & DeliveryDriverPass \\
+    \hline
+    DeliveryDriverLicense & строка(100) & Водитель (водит. удостоверение) & DeliveryDriverLicense \\
+    \hline
+    DeliveryTrust & строка(100) & Доверенность на перевозку & DeliveryTrust \\
+    \hline
+    RwStation & строка(50) & Станция выгрузки & RwStationName \\
+    \hline
+    City & строка(50) & Город выгрузки & City \\
+    \hline
+    AddressLoad & строка(300) & Адрес погрузки & AddressLoad \\
+    \hline
+    AddressUnload & строка(300) & Адрес выгрузки & AddressUnload \\
+    \hline
+    DeliveryCost & число(8,2) & Стоимость перевозки & DeliveryCost \\
+    \hline
+    Comment & строка(300) & Комментарий & Comment \\
+    \hline
+    ExternalCode & строка(36) & Код внешней системы & GUID \\
+    \hline
+    ZPU1 & строка(36) & Номер запорного устройства 1 & - \\ \hline
+    ZPU2 & строка(36) & Номер запорного устройства 2 & - \\ \hline
+    
+    IdAddressDelivery & int64 & Адрес доставки(выгрузки) & Поиск в справочнике SprCustomer\-AddressDelivery по AddressUnloadGUID. Заполнение AddressUnload, CustNameInAddress. \\ \hline
+    CustNameInAddress & строка & Наим. клиента для ПФ &  \\ \hline
+    
+    IdIncoterms & int64 & Инкотермс & Производится поиск по IncotermsName в справочнике SprIncoterms: если запись не найдена - создается \\ \hline    
+    Manager & строка & Ответственный по заявке & Manager \\ \hline
+    WarehToPerson & строка & Контактное лицо склада-приемки & WarehToPerson \\ \hline
+    WarehToSchedule & строка & Режим работы склада-приемки  & WarehToSchedule \\ \hline
+    WarehToComment & строка & Комментарий по складу-приемки & WarehToComment \\ \hline
+\caption{Принцип заполнения документа MES по входным параметрам функции}
+\label{table:ERP2MES_Transp_fill}
+\end{longtable}
+\normalsize
+ 
+\footnotesize
+\begin{longtable}{|p{35mm}|p{25mm}|p{50mm}|p{45mm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Заявка на отгрузку. Заказы (DocTranspOrder)}} \\
+\multicolumn{4}{|c|}{\textbf{InpData.Orders[]}} \\
+\hline
+\textbf{Поле БД} & \textbf{Тип} & \textbf{Описание} & \textbf{Заполнение} \\
+    \hline
+    IdTransp & int64 & Заявка на отгрузку & Ссылка на созданную/найденную заявку \\
+    \hline
+    IdOrderItem & int64 & Строка заказа & Поиск строки заказа клиента по OrderItemGUID \\
+    \hline
+    Quantity & число(15,3) & Кол-во, кг & Quantity \\
+    \hline
+    IdWorkCenter & int64 & Склад отгрузки (план) & Поиск в справочнике РЦ (тип <<Склад>>) по WarehFromGUID; Если найден только один склад - подставим его, если несколько - будем подставлять: рулоны-картон и паллеты = СГП9, рулоны-бумага = СГП7 \\
+    \hline
+    Comment & строка(200) & Комментарий & Comment \\
+    \hline
+\caption{Принцип заполнения строк заказов заявки по входным параметрам функции}
+\label{table:ERP2MES_TranspOrder_fill}
+\end{longtable}
+\normalsize
+ 
+\footnotesize
+\begin{longtable}{|p{20mm}|p{130mm}|}
+\hline
+\textbf{Status} & \textbf{Описание (ErrorMsg)} \\
+\hline
+0 & Нет ошибок \\
+\hline
+301 & Не найден элемент справочника: организация, контрагент, склад, строка заказа, тип размещения или марка транспорта (в ErrorMsg~--- что именно и GUID) \\
+\hline
+302 & Заявка в MES не в статусе <<Согласована>>~--- изменение запрещено \\
+\hline
+303 & По заявке есть расходные ордера~--- отмена (удаление) запрещена \\
+\hline
+304 & Ошибка входных данных: не заполнен обязательный параметр, повтор строки заказа, Quantity <= 0, склад отгрузки не принадлежит организации-отправителю \\
+\hline
+500 & Внутренняя ошибка обработки (текст исключения) \\
+\hline
+\caption{Коды ошибок функции SendTransp}
+\label{table:ERP2MES_Transp_status}
+\end{longtable}
+\normalsize
